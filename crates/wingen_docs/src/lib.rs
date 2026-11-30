@@ -1,4 +1,4 @@
-//! wingen.docs: repository content stays separate from a word-processing document.
+//! wingen_docs: repository content stays separate from a word-processing document.
 //!
 //! Native publishing never runs repository scripts or downloads resources. Engine discovery
 //! is distinct from compatibility: an identified site can contain unsupported extensions.

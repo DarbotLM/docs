@@ -1,7 +1,7 @@
 //! Original synthetic repositories, written here for behavior tests; no third-party fixtures.
-use docs_wingen::{Access, BuildOptions, Engine, LocalAccess, Output, build, discover, load, write};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
+use wingen_docs::{Access, BuildOptions, Engine, LocalAccess, Output, build, discover, load, write};
 
 static NEXT: AtomicU64 = AtomicU64::new(0);
 struct Repo(PathBuf);
@@ -16,7 +16,7 @@ impl Repo {
         std::fs::create_dir_all(path.parent().unwrap()).unwrap();
         std::fs::write(path, text).unwrap();
     }
-    fn project(&self) -> docs_wingen::Project {
+    fn project(&self) -> wingen_docs::Project {
         load(&self.0, &BuildOptions::default(), &LocalAccess).unwrap()
     }
 }

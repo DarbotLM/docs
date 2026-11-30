@@ -106,7 +106,7 @@ standard error. Exit **1** indicates input or usage errors; exit **0** indicates
 Rendering depends on the installed/pinned fonts. External document resources are not
 implicitly fetched.
 
-## Repository publishing with wingen.docs
+## Repository publishing with wingen_docs
 
 The native publishing engine reads existing repository Markdown and assets and produces
 a single-file HTML wiki, static website or scrolling HTML deck. Framework discovery covers
@@ -119,7 +119,7 @@ docs-cli wingen build G:\repository G:\output\wiki.html --docs-root docs --stric
 ```
 
 Output paths must be new. Partial conversions carry diagnostics and exit 2; strict builds
-refuse them before writing. See [wingen.docs usage and coverage](docs/wingen.md).
+refuse them before writing. See [wingen_docs usage and coverage](docs/wingen.md).
 
 ## Architecture
 
@@ -128,7 +128,7 @@ refuse them before writing. See [wingen.docs usage and coverage](docs/wingen.md)
 | L0 | `docs-geom` | Units and measurements |
 | L1 | `docs-doc`, `docs-fonts`, `docs-proof` | Document model, shaping and proofing |
 | L2 | `docs-layout`, `docs-docx`, `docs-docbin`, `docs-formats` | Pagination and document formats |
-| L3 | `docs-render`, `docs-pdf`, `docs-wingen` | Page rendering, PDF and repository publishing |
+| L3 | `docs-render`, `docs-pdf`, `wingen_docs` | Page rendering, PDF and repository publishing |
 | L4 | `docs-engine` | Sessions, undo, commands and feature catalog |
 | L5 | `docs-mcp`, `docs-zotero` | Automation and citation integration |
 | L6 | `docs-ui-egui` | Native document UI |

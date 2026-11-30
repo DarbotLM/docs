@@ -1,6 +1,6 @@
-# wingen.docs
+# wingen_docs
 
-`wingen.docs` publishes existing repository Markdown and assets through a native Rust
+`wingen_docs` publishes existing repository Markdown and assets through a native Rust
 project engine. The first implemented workflow produces a portable HTML wiki, a static
 HTML website, or a scrolling HTML presentation. **This is not yet full compatibility with
 the documentation frameworks listed below.** Detection and native rendering are separate
@@ -112,14 +112,14 @@ large monorepos. Hidden folders and common dependency/build folders are skipped.
 
 ## Architecture and acceptance
 
-`crates/wingen` (L3) owns discovery, project interpretation, diagnostics, link/asset resolution
+`crates/wingen_docs` (L3) owns discovery, project interpretation, diagnostics, link/asset resolution
 and portable rendering. It takes an `Access` policy from its caller. `docs-engine` supplies
 the automation-root policy; `docs-cli wingen` delegates to those registered commands.
 Generic Markdown, YAML and HTML parsing use established libraries; repository selection and
 publishing policy stay in the application. No framework source, private repository content,
 third-party fixture or template is copied into this implementation.
 
-The original fixtures in `crates/wingen/tests/it/main.rs` cover discovery, link relationships,
+The original fixtures in `crates/wingen_docs/tests/it/main.rs` cover discovery, link relationships,
 images, sanitization, navigation, exclusions/drafts, route conflicts, denied access, strict
 refusal and existing-output preservation. The engine test exercises registered commands
 under separate read/write roots. These tests do not certify the original frameworks.
