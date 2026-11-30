@@ -15,6 +15,14 @@ pub enum Output {
     Wiki,
     Site,
     Deck,
+    Docx,
+    Odt,
+}
+
+impl Output {
+    pub fn is_document(self) -> bool {
+        matches!(self, Self::Docx | Self::Odt)
+    }
 }
 
 #[derive(Clone, Debug)]
@@ -423,6 +431,7 @@ pub fn build(project: &Project, output: Output, strict: bool, access: &dyn Acces
             return Err("generated output exceeds 128 MiB".into());
         }
     }
+    let document = if output.is_document() { Some(crate::office::document(project, &articles, &mut context.diagnostics)?) } else { None };
     if strict && !context.diagnostics.is_empty() {
         return Err(format!(
             "strict build refused: {} diagnostic(s); first: {}: {}",
@@ -441,7 +450,10 @@ pub fn build(project: &Project, output: Output, strict: bool, access: &dyn Acces
         artifacts.push(Artifact { path, bytes });
         Ok(())
     };
-    if output == Output::Site {
+    if let Some(document) = document {
+        let (name, bytes) = crate::office::encode(&document, output)?;
+        add(name.into(), bytes)?;
+    } else if output == Output::Site {
         for (page, article) in project.pages.iter().zip(&articles) {
             add(format!("{}.html", page_id(&page.path)), shell(project, article, output, &context.diagnostics).into_bytes())?;
         }
@@ -461,7 +473,7 @@ pub fn build(project: &Project, output: Output, strict: bool, access: &dyn Acces
     })
 }
 
-/// A single HTML build writes a new file. A site writes a new directory. Existing output is
+/// A document or single HTML build writes a new file. A site writes a new directory. Existing output is
 /// never overwritten; errors name any partial output so callers cannot report success.
 pub fn write(build: &Build, output: &Path, access: &dyn Access) -> Result<()> {
     access.write(output)?;

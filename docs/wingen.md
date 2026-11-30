@@ -1,8 +1,8 @@
 # wingen_docs
 
 `wingen_docs` publishes existing repository Markdown and assets through a native Rust
-project engine. The first implemented workflow produces a portable HTML wiki, a static
-HTML website, or a scrolling HTML presentation. **This is not yet full compatibility with
+project engine. It produces a portable HTML wiki, a static
+HTML website, a scrolling HTML presentation, or a DOCX/ODT document. **This is not yet full compatibility with
 the documentation frameworks listed below.** Detection and native rendering are separate
 capabilities; `wingen capabilities` exposes that distinction to programs as well as people.
 
@@ -15,10 +15,12 @@ docs-cli wingen discover G:\repository
 docs-cli wingen build G:\repository G:\output\wiki.html --docs-root docs --strict
 docs-cli wingen build G:\repository G:\output\website --docs-root docs --format site
 docs-cli wingen build G:\repository G:\output\deck.html --docs-root docs --format deck
+docs-cli wingen build G:\repository G:\output\handbook.docx --docs-root docs --format docx --strict
+docs-cli wingen build G:\repository G:\output\handbook.odt --docs-root docs --format odt --strict
 ```
 
 The output parent directory must exist; the destination must **not** exist. Builds never
-overwrite files. A website creates a new directory; wiki and deck each create one HTML file.
+overwrite files. A website creates a new directory; other formats each create one file.
 Use `--title "Handbook"` to override the title. `--docs-root` is relative to the repository,
 and narrows discovery and content selection; it does not change the permitted asset boundary.
 Select `--engine mkdocs`, for example, when several configurations share a directory.
@@ -84,10 +86,24 @@ produce diagnostics. A project with only `.rst` files is refused rather than rep
 an empty successful wiki. Unsupported exclusion globs are refused rather than publishing
 pages that the original project intended to exclude.
 
-The existing document engine separately supports DOCX and OpenDocument Text through
-`docs-cli convert`; that does **not** mean wingen project-to-DOCX/ODT/PPTX/ODP mapping exists.
-LibreOffice/OpenOffice interoperability must be qualified per format and feature. No such
-project export is advertised by this milestone.
+## Native document exports
+
+`--format docx` and `--format odt` assemble the selected pages in project navigation order
+through the existing shared HTML/document codecs. They preserve headings, formatted text,
+tables, lists, task markers, decoded local images, external hyperlinks and internal bookmarks.
+Page boundaries request page breaks. Source paths identify each section, and the project
+title becomes document metadata. These are editable document packages, with no external
+renderer or office application required to generate them.
+
+Footnotes currently retain linked reference text rather than native footnote stories;
+local PDF attachments retain their label rather than an embedded attachment. Each produces
+a diagnostic and a partial result. Undecodable images also produce a diagnostic. Strict
+mode refuses these cases before writing. Importer limit reports are surfaced as diagnostics;
+oversized Markdown tables and nesting are refused before conversion. Task checkboxes are static `[x]` / `[ ]` markers.
+HTML/CSS appearance is not preserved as a browser layout; pagination depends on fonts and
+the document renderer. Native reader round trips cover the supported content contract;
+LibreOffice/OpenOffice application interoperability and visual fidelity still require
+separate qualification. PPTX/ODP project exports remain unimplemented.
 
 ## Commands and confinement
 

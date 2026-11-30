@@ -13,6 +13,9 @@ partial-conversion diagnostics and capability reporting. See [the contract](../w
 
 Windows, Rust/Cargo 1.100.0:
 
+Commands below use the current `wingen_docs` package spelling. The original milestone
+ran with the former package name, before the subsequent naming-only change.
+
 - `cargo fmt --all --check` passed.
 - `cargo clippy -p wingen_docs -p docs-engine -p docs-cli --all-targets --locked -- -D warnings` passed.
 - `cargo test -p wingen_docs --locked`: nine behavior tests passed.

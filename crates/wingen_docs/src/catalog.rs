@@ -66,8 +66,18 @@ pub fn capabilities() -> Vec<Capability> {
         (Docfx, true, "conceptual Markdown and toc.yml navigation", "managed-reference extraction, xref resolution and templates"),
         (Doxygen, true, "Markdown documentation near Doxyfile", "source extraction, preprocessing, XML generation and graph rendering"),
         (Html, false, "portable HTML generated from the shared project model", "arbitrary website import, CSS/JavaScript application behavior"),
-        (Ooxml, false, "existing docs document engine handles DOCX independently", "wingen project-to-DOCX/PPTX mapping is not implemented"),
-        (Opendocument, false, "existing docs document engine handles ODT independently", "wingen project-to-ODT/ODP mapping is not implemented"),
+        (
+            Ooxml,
+            false,
+            "project-to-DOCX: headings, formatted text, tables, lists, bookmarks, links and decoded images",
+            "PPTX project export, native footnote stories and embedded attachments",
+        ),
+        (
+            Opendocument,
+            false,
+            "project-to-ODT: headings, formatted text, tables, lists, bookmarks, links and decoded images",
+            "ODP project export, native footnote stories and embedded attachments",
+        ),
     ]
     .into_iter()
     .map(|(engine, discovery, native_content, requires_original_toolchain)| Capability {

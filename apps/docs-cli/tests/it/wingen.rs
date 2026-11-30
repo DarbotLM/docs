@@ -46,3 +46,40 @@ fn partial_exit_is_distinct_from_success_and_strict_writes_nothing() {
     assert!(!build(&root, &complete, true).status.success());
     assert_eq!(std::fs::read(&complete).unwrap(), before);
 }
+
+#[test]
+fn document_outputs_are_readable_through_the_cli_and_strict_loss_writes_nothing() {
+    let scratch = Scratch(std::env::temp_dir().join(format!("wingen_docs-cli-office-{}", std::process::id())));
+    let root = scratch.0.join("source");
+    std::fs::create_dir_all(&root).unwrap();
+    std::fs::write(root.join("index.md"), "# Native handbook\n\nUseful **instructions**.\n").unwrap();
+    for format in ["docx", "odt"] {
+        let path = scratch.0.join(format!("handbook.{format}"));
+        let result = Command::new(env!("CARGO_BIN_EXE_docs-cli"))
+            .args(["wingen", "build"])
+            .arg(&root)
+            .arg(&path)
+            .args(["--format", format, "--strict"])
+            .output()
+            .unwrap();
+        assert!(result.status.success(), "{}", String::from_utf8_lossy(&result.stderr));
+        let report: serde_json::Value = serde_json::from_slice(&result.stdout).unwrap();
+        assert_eq!(report["files"], serde_json::json!([path]));
+        let text = Command::new(env!("CARGO_BIN_EXE_docs-cli")).arg("text").arg(&path).output().unwrap();
+        assert!(text.status.success(), "{}", String::from_utf8_lossy(&text.stderr));
+        assert!(String::from_utf8_lossy(&text.stdout).contains("Native handbook"));
+    }
+    std::fs::write(root.join("index.md"), "Reference[^n].\n\n[^n]: A footnote.\n").unwrap();
+    for format in ["docx", "odt"] {
+        let path = scratch.0.join(format!("refused.{format}"));
+        let result = Command::new(env!("CARGO_BIN_EXE_docs-cli"))
+            .args(["wingen", "build"])
+            .arg(&root)
+            .arg(&path)
+            .args(["--format", format, "--strict"])
+            .output()
+            .unwrap();
+        assert_eq!(result.status.code(), Some(1));
+        assert!(!path.exists());
+    }
+}

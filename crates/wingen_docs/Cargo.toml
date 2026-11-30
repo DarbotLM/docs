@@ -16,3 +16,12 @@ pulldown-cmark = { version = "0.13.6", default-features = false, features = ["ht
 serde_yaml_ng = "0.10.0"
 ammonia = "4.2.5"
 percent-encoding = "2.3"
+craft-html.workspace = true
+craft-flow.workspace = true
+docs-doc.workspace = true
+docs-docx.workspace = true
+docs-formats.workspace = true
+regex.workspace = true
+
+[dev-dependencies]
+image.workspace = true
