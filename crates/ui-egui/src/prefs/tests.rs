@@ -3,7 +3,21 @@ use crate::{MAX_FONT_NAME_BYTES, MAX_RECENT_FONTS, Services, StatusCount, WordAp
 use serde_json::json;
 
 fn app() -> WordApp {
-    WordApp::new(wordcraft_engine::Session::new(wordcraft_doc::Document::new()), Services::default())
+    WordApp::new(docs_engine::Session::new(docs_doc::Document::new()), Services::default())
+}
+
+#[test]
+fn renamed_project_button_keeps_the_saved_visibility_preference() {
+    let saved = br#"{"showDiscord":false,"recentCount":7}"#;
+    let (legacy, errors) = legacy_ui_json(saved).unwrap();
+    assert!(errors.is_empty());
+    assert!(!legacy.show_project);
+    assert_eq!(legacy.recent_count, 7);
+    let prefs: Prefs = serde_json::from_slice(saved).unwrap();
+    let roundtrip: Prefs = serde_json::from_value(serde_json::to_value(prefs).unwrap()).unwrap();
+    assert!(!roundtrip.show_project);
+    let renamed: Prefs = serde_json::from_value(json!({"showProject": false})).unwrap();
+    assert!(!renamed.show_project);
 }
 
 fn store_dir(name: &str) -> std::path::PathBuf {
@@ -52,7 +66,7 @@ fn a_legacy_ui_json_is_imported_with_its_junk_reset_to_defaults() {
 
     // The unit saved before #838 under `editing.units` carries over unless it is inches.
     let unit = |text: &str| legacy_ui_json(format!(r#"{{"editing": {text}}}"#).as_bytes()).unwrap().0.editing.units;
-    assert_eq!(unit(r#"{"units": "centimeters"}"#), Some(wordcraft_geom::Unit::Centimeters));
+    assert_eq!(unit(r#"{"units": "centimeters"}"#), Some(docs_geom::Unit::Centimeters));
     assert_eq!(unit(r#"{"units": "inches"}"#), None);
     assert_eq!(unit(r#"{"units": "centimeters", "measurementUnits": null}"#), None);
 

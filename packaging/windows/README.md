@@ -4,6 +4,9 @@ See [installation policy checks](INSTALLATION.md) for the installer scope and pa
 
 ## Nightly build and signing boundary
 
+This fork does not install GitHub Actions workflows. The following describes the
+packaging scripts' requirements, not an active release pipeline.
+
 `package.ps1 -Arch x64 -Nightly -BuildOnly` is for the secret-free compilation job.
 It refuses signing credential variables and builds the GUI only, without CLI,
 portable marker, installer or associations. Its `*-nightly.unsigned.zip` is an
@@ -15,7 +18,7 @@ checks its exact identity/inventory, then invokes the existing backend:
 
 ```powershell
 pwsh packaging/windows/sign.ps1 -Required -CheckOnly
-pwsh packaging/windows/sign.ps1 -Required -Files <stage>/wordcraft.exe
+pwsh packaging/windows/sign.ps1 -Required -Files <stage>/docs.exe
 ```
 
 Missing or partial configuration fails. `-Required` verifies Authenticode and

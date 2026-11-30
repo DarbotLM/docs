@@ -7,14 +7,14 @@
 
 use std::collections::HashMap;
 
+use docs_doc::edit::Fragment;
+use docs_doc::para::OBJ;
+use docs_doc::props::{LineSpacing, TabAlign, TabLeader, TabStop};
+use docs_doc::styles::{Style, StyleKind};
+use docs_doc::{CharProps, InlineObject, ParaProps, PartKind, Pos, StoryRef};
+use docs_engine::{Selection, Session};
 use serde_json::{Value, json};
 use std::sync::Arc;
-use wordcraft_doc::edit::Fragment;
-use wordcraft_doc::para::OBJ;
-use wordcraft_doc::props::{LineSpacing, TabAlign, TabLeader, TabStop};
-use wordcraft_doc::styles::{Style, StyleKind};
-use wordcraft_doc::{CharProps, InlineObject, ParaProps, PartKind, Pos, StoryRef};
-use wordcraft_engine::{Selection, Session};
 
 use crate::fields::{self, ZField};
 use crate::rich;
@@ -274,7 +274,7 @@ impl Bridge {
                 Self::end_edit(s);
                 Ok(Value::Null)
             }
-            // Zotero's field kinds are one kind in WordCraft; only the note type matters: a
+            // Zotero's field kinds are one kind in docs; only the note type matters: a
             // citation moves between the text, footnotes and endnotes (switching styles).
             "Document_convert" => {
                 let Value::Array(ids) = arg(c, 1)? else { return Err("field ids must be an array".into()) };
@@ -353,9 +353,9 @@ impl Bridge {
                 Ok(Value::Null)
             }
             "Document_importDocument" | "Document_exportDocument" => {
-                Err("WordCraft doesn't support Zotero's document transfer; the citations are already stored the way Word keeps them".into())
+                Err("docs doesn't support Zotero's document transfer; the citations are already stored the way Word keeps them".into())
             }
-            m => Err(format!("WordCraft doesn't support {m}")),
+            m => Err(format!("docs doesn't support {m}")),
         }
     }
 
@@ -531,7 +531,7 @@ impl Bridge {
             let text = s.doc.copy_range(&a, &b);
             let mut text = text;
             for blk in &mut text.blocks {
-                if let wordcraft_doc::Block::Para(p) = blk {
+                if let docs_doc::Block::Para(p) = blk {
                     let n = p.len();
                     let _ = p.format(0, n, &|c| c.link = None);
                 }

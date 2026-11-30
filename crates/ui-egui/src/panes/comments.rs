@@ -9,9 +9,9 @@ use craft::ui::primitives::IconSpec;
 use craft::ui::runtime::focus::{self, FocusTarget};
 use craft::ui::sections::GroupBox;
 use craft::ui::text::TextField;
+use docs_doc::StoryRef;
 use egui::Ui;
 use serde_json::{Value, json};
-use wordcraft_doc::StoryRef;
 
 use super::WordApp;
 

@@ -80,7 +80,7 @@ pub(crate) fn scope() -> craft::ui::runtime::commands::CommandScope {
 }
 
 /// A personal template: what the gallery needs of a listing entry.
-type PersonalTemplate = wordcraft_engine::cmd::user_templates::PersonalTemplate;
+type PersonalTemplate = docs_engine::cmd::user_templates::PersonalTemplate;
 
 /// The templates folder setting and the listing File › New shows for it.
 #[derive(Clone)]
@@ -160,7 +160,7 @@ fn activated<K, E>(events: Vec<CollectionEvent<K, E>>) -> Vec<K> {
 struct MenuChoice {
     page: RefCell<Option<&'static str>>,
     about: Cell<bool>,
-    discord: Cell<bool>,
+    project: Cell<bool>,
 }
 
 /// The File page, shown in the shell's page slot: the side menu and the active page. Without a
@@ -190,12 +190,12 @@ pub(crate) fn show(ui: &mut Ui, cx: &mut BodyCx<'_>, app: &mut WordApp) {
     let page_band = (band - craft::ui::contract::pad_of(&craft::ui::runtime::env::Env::of(ui).tokens, Pad::Page)).max(0.0);
     let choice = MenuChoice::default();
     let current = app.ui.backstage_page.clone();
-    let show_discord = app.ui.show_discord;
+    let show_project = app.ui.show_project;
     // The row starts at the reading start, so the side menu is at the right in a mirrored interface.
     let _ = Row::new().fill().show(ui, |ui, _| {
-        side_menu(ui, band, &current, has_document, show_discord, &choice);
+        side_menu(ui, band, &current, has_document, show_project, &choice);
         let print = current == "print";
-        // Stacked rows' spacing between a page's controls, as production's (Browse… over Browse in WordCraft…).
+        // Stacked rows' spacing between a page's controls, as production's (Browse… over Browse in docs…).
         // The page stands on the window's background (production's `t.ribbon`, #f9f9f9 light), not the white panel,
         // a page's margin off the window and the side menu (production's 40 pt sides, 30 pt top).
         let mut body = Stack::new().fill().pad(Pad::Page).gap(Gap::Stack).surface(SurfaceKind::Background);
@@ -214,8 +214,8 @@ pub(crate) fn show(ui: &mut Ui, cx: &mut BodyCx<'_>, app: &mut WordApp) {
     if choice.about.get() {
         let _ = crate::dialogs::open(app, "about", &json!({}));
     }
-    if choice.discord.get() {
-        let _ = app.run("ui.discord", json!({}));
+    if choice.project.get() {
+        let _ = app.run("ui.project", json!({}));
     }
 }
 
@@ -242,7 +242,7 @@ fn page_body(ui: &mut Ui, app: &mut WordApp, page: &str) {
 /// The side menu: Back, one button per page (the page buttons are one inspected region, from which
 /// the keytips take their rects), then About and the community link unless the user turned the
 /// community button off, as the title bar's pill does.
-fn side_menu(ui: &mut Ui, band: f32, current: &str, has_document: bool, show_discord: bool, choice: &MenuChoice) {
+fn side_menu(ui: &mut Ui, band: f32, current: &str, has_document: bool, show_project: bool, choice: &MenuChoice) {
     // At least the side menu's width and as tall as the window, About at its foot (production's 200 pt full-height
     // rail); its rows are the side menu place's (production's 38 pt rows of 14 pt names).
     let _ = Stack::new()
@@ -265,11 +265,11 @@ fn side_menu(ui: &mut Ui, band: f32, current: &str, has_document: bool, show_dis
                 |overrides| {
                     overrides.values.set(ControlPlace::SideMenu);
                 },
-                |ui| footer_links(ui, show_discord, choice),
+                |ui| footer_links(ui, show_project, choice),
             );
         })
         .show(ui, |ui, _| {
-            let _ = inspect::record(ui, egui::Id::unique("wordcraft-backstage-pages"), |ui| {
+            let _ = inspect::record(ui, egui::Id::unique("docs-backstage-pages"), |ui| {
                 // The rows are the side menu place's: production's 38 pt rows of 14 pt names.
                 with_env(
                     ui,
@@ -283,18 +283,18 @@ fn side_menu(ui: &mut Ui, band: f32, current: &str, has_document: bool, show_dis
 }
 
 /// The side menu's foot: the community link (unless the user turned it off) above About.
-fn footer_links(ui: &mut Ui, show_discord: bool, choice: &MenuChoice) {
-    if show_discord
+fn footer_links(ui: &mut Ui, show_project: bool, choice: &MenuChoice) {
+    if show_project
         && clicked(
-            &Button::new(label("Discord community"))
-                .id_salt("backstage-discord")
+            &Button::new(label("Project community"))
+                .id_salt("backstage-project")
                 .variant(Variant::GHOST)
                 .sizing(Sizing::FillWidth)
                 .align(HAlign::Start)
                 .show(ui),
         )
     {
-        choice.discord.set(true);
+        choice.project.set(true);
     }
     if clicked(
         &Button::new(label("About")).id_salt("backstage-about").variant(Variant::GHOST).sizing(Sizing::FillWidth).align(HAlign::Start).show(ui),

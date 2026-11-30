@@ -40,7 +40,7 @@ pub(crate) struct WindowUi {
     pub(crate) equation_prev_tab: Option<String>,
     pub(crate) smart_art_item: Option<usize>,
     pub(crate) outline_prev_tab: Option<String>,
-    pub(crate) read_aloud_at: Option<wordcraft_engine::doc::Pos>,
+    pub(crate) read_aloud_at: Option<docs_engine::doc::Pos>,
     pub(crate) file_dialog: Option<file_dialogs::PendingDialog>,
     pub(crate) info_editing: Option<(&'static str, u64)>,
     pub(crate) shown_document: u64,
@@ -62,7 +62,7 @@ pub(crate) struct WindowUi {
     pub(crate) tab: String,
     pub(crate) backstage: bool,
     pub(crate) backstage_page: String,
-    pub(crate) nav_collapsed: std::collections::HashSet<wordcraft_doc::Path>,
+    pub(crate) nav_collapsed: std::collections::HashSet<docs_doc::Path>,
 }
 
 /// Status-bar counts that match no document revision, so the next frame counts.
@@ -248,7 +248,7 @@ impl WordApp {
             scroll_speed: _,
             touchpad_scroll_speed: _,
             nav_pane: _,
-            show_discord: _,
+            show_project: _,
             author: _,
             language: _,
             editing: _,
@@ -338,8 +338,8 @@ impl WordApp {
 
 #[cfg(test)]
 mod tests {
+    use docs_engine::Session;
     use serde_json::json;
-    use wordcraft_engine::Session;
 
     use super::WindowUi;
     use crate::{Services, Status, WordApp};
@@ -349,7 +349,7 @@ mod tests {
     /// preferences stay put both ways.
     #[test]
     fn swap_window_round_trip() {
-        let mut a = WordApp::new(Session::new(wordcraft_doc::Document::new()), Services::default());
+        let mut a = WordApp::new(Session::new(docs_doc::Document::new()), Services::default());
         a.run("text.insert", json!({"text": "Kept"})).unwrap();
         let doc = a.session.document_id();
         let rev = a.session.rev();
@@ -385,6 +385,6 @@ mod tests {
         assert_eq!(a.ui.tab, "Insert");
         assert!(w.dialog_host.open_dialogs().is_empty() && w.tab == crate::DEFAULT_TAB);
         assert_eq!((a.session.document_id(), a.session.rev(), a.ui.recent_count), (doc, rev, 7));
-        assert_eq!(a.session.doc.plain_text(wordcraft_doc::StoryRef::Body).trim(), "Kept");
+        assert_eq!(a.session.doc.plain_text(docs_doc::StoryRef::Body).trim(), "Kept");
     }
 }

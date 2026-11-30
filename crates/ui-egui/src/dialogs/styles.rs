@@ -99,10 +99,12 @@ pub(crate) fn open(app: &mut WordApp, name: &str, params: &Value, parent: Option
     if name != KEY {
         return None;
     }
-    let selected =
-        params.get("style").and_then(Value::as_str).filter(|s| !s.is_empty()).map(str::to_string).unwrap_or_else(|| {
-            wordcraft_engine::cmd::format::state(&app.session).get("style").and_then(Value::as_str).unwrap_or_default().to_string()
-        });
+    let selected = params
+        .get("style")
+        .and_then(Value::as_str)
+        .filter(|s| !s.is_empty())
+        .map(str::to_string)
+        .unwrap_or_else(|| docs_engine::cmd::format::state(&app.session).get("style").and_then(Value::as_str).unwrap_or_default().to_string());
     let dialog = ManageStylesDialog {
         id: dialog_id(KEY),
         alphabetical: false,
@@ -242,7 +244,7 @@ impl StackDialog for ManageStylesDialog {
 /// Reads the list in the dialog's order from the session (`styles.manage` would reopen the dialog) and keeps the selection on a style that exists.
 fn prepare(app: &mut WordApp, id: DialogId) {
     let Some(alphabetical) = app.dialog_host.get_by_id::<ManageStylesDialog>(id).map(|d| d.alphabetical) else { return };
-    let list = wordcraft_engine::cmd::para::manage_list(&app.session, alphabetical);
+    let list = docs_engine::cmd::para::manage_list(&app.session, alphabetical);
     let styles = list.as_array().cloned().unwrap_or_default();
     if let Some(d) = app.dialog_host.get_mut_by_id::<ManageStylesDialog>(id) {
         if !styles.iter().any(|x| text_of(x, "id") == d.selected) {

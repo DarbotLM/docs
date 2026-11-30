@@ -73,12 +73,12 @@ fn drag_moves_the_window(h: &mut egui_kittest::Harness<'static, WordApp>, at: eg
 }
 
 fn new_app() -> WordApp {
-    WordApp::new(wordcraft_engine::Session::new(wordcraft_doc::Document::new()), crate::Services::default())
+    WordApp::new(docs_engine::Session::new(docs_doc::Document::new()), crate::Services::default())
 }
 
 /// A saved .docx (so AutoSave can cover it) in the harness.
 fn autosave_harness() -> (egui_kittest::Harness<'static, WordApp>, std::path::PathBuf) {
-    let dir = std::env::temp_dir().join(format!("wordcraft-ui-autosave-label-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("docs-ui-autosave-label-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("draft.docx");
@@ -127,7 +127,7 @@ fn undo_list_matches_the_session_and_undoes_up_to_the_clicked_row() {
     h.get_by_role_and_label(Role::ListBoxOption, "Bold").click();
     crate::test_harness::frames(&mut h, 3);
     assert_eq!(h.state().session.undo_history(), ["Typing"], "three steps undone in one go");
-    assert_eq!(h.state().session.doc.plain_text(wordcraft_doc::StoryRef::Body), "Hello");
+    assert_eq!(h.state().session.doc.plain_text(docs_doc::StoryRef::Body), "Hello");
     assert_eq!(h.query_all_by_role(Role::ListBoxOption).count(), 0, "the list closes");
 }
 
@@ -152,13 +152,13 @@ fn undo_list_row_returns_focus_to_the_document() {
     click_at(&mut h, row, egui::PointerButton::Primary);
     assert_eq!(h.query_all_by_role(Role::ListBoxOption).count(), 0, "picking a row closes the Undo list");
     assert!(h.state().session.undo_history().is_empty(), "the step was undone");
-    assert_eq!(h.state().session.doc.plain_text(wordcraft_doc::StoryRef::Body), "", "the undone text is gone");
+    assert_eq!(h.state().session.doc.plain_text(docs_doc::StoryRef::Body), "", "the undone text is gone");
     assert!(h.state().canvas.focused(&h.ctx), "the row click returns focus to the document");
 
     h.event(egui::Event::Text("!".into()));
     crate::test_harness::frames(&mut h, 2);
     assert_eq!(
-        h.state().session.doc.plain_text(wordcraft_doc::StoryRef::Body),
+        h.state().session.doc.plain_text(docs_doc::StoryRef::Body),
         "!",
         "typing reaches the document immediately after picking an Undo list row"
     );
@@ -172,7 +172,7 @@ fn undo_list_cancel_closes_without_undoing() {
     a.run("text.insert", json!({"text": "Hello"})).unwrap();
     let before: Vec<String> = a.session.undo_history().into_iter().map(str::to_string).collect();
     assert!(!before.is_empty());
-    let text_before = a.session.doc.plain_text(wordcraft_doc::StoryRef::Body).to_string();
+    let text_before = a.session.doc.plain_text(docs_doc::StoryRef::Body).to_string();
 
     let mut h = harness(a);
     h.get_by_label("Undo History").click();
@@ -185,7 +185,7 @@ fn undo_list_cancel_closes_without_undoing() {
 
     let after: Vec<String> = h.state().session.undo_history().into_iter().map(str::to_string).collect();
     assert_eq!(after, before, "nothing undone");
-    assert_eq!(h.state().session.doc.plain_text(wordcraft_doc::StoryRef::Body), text_before, "document text unchanged");
+    assert_eq!(h.state().session.doc.plain_text(docs_doc::StoryRef::Body), text_before, "document text unchanged");
     assert_eq!(h.query_all_by_role(Role::ListBoxOption).count(), 0, "Cancel closes the list");
 }
 
@@ -394,7 +394,7 @@ fn hide_quick_access_toolbar_takes_the_toolbar_out_of_the_title_bar() {
 #[test]
 fn the_font_box_warns_where_the_status_bar_does_and_before_typing() {
     let mut a = new_app();
-    let missing = "Wordcraft Nowhere Face";
+    let missing = "docs Nowhere Face";
     // An empty paragraph in a missing font: no letters show it yet, still worth a warning.
     a.session.run("select.all", &json!({})).unwrap();
     a.session.run("format.font", &json!({"name": missing})).unwrap();
@@ -410,22 +410,22 @@ fn the_font_box_warns_where_the_status_bar_does_and_before_typing() {
     a.session.run("select.all", &json!({})).unwrap();
     a.session.run("format.font", &json!({"name": "JetBrains Mono"})).unwrap();
     a.session.run("caret.docEnd", &json!({})).unwrap();
-    a.session.run("format.font", &json!({"name": "Wordcraft Just Picked"})).unwrap();
-    assert!(a.font_box_warning("Wordcraft Just Picked").is_some(), "picked at the caret");
+    a.session.run("format.font", &json!({"name": "docs Just Picked"})).unwrap();
+    assert!(a.font_box_warning("docs Just Picked").is_some(), "picked at the caret");
     // Over a selection the box shows the selected text's font, which the list decides.
     a.session.run("select.all", &json!({})).unwrap();
-    assert!(a.font_box_warning("Wordcraft Half Typed").is_none());
+    assert!(a.font_box_warning("docs Half Typed").is_none());
 }
 
 #[test]
 fn the_east_asian_font_box_names_the_face_its_text_is_drawn_in() {
     // MS Mincho is roman in many font tables; the run's font is drawn in Cambria then, but CJK
     // text never is: it goes to the run's font or a fallback face.
-    let mincho = "Wordcraft Mincho Gone";
-    let mut doc = wordcraft_doc::Document::new();
+    let mincho = "docs Mincho Gone";
+    let mut doc = docs_doc::Document::new();
     doc.settings.roman_fonts = vec![mincho.into()];
-    let mut a = WordApp::new(wordcraft_engine::Session::new(doc), crate::Services::default());
-    let want = wordcraft_engine::cmd::font::east_asian_shown_as(&a.session.doc, mincho, "JetBrains Mono");
+    let mut a = WordApp::new(docs_engine::Session::new(doc), crate::Services::default());
+    let want = docs_engine::cmd::font::east_asian_shown_as(&a.session.doc, mincho, "JetBrains Mono");
     assert!(want.is_some(), "not installed");
     assert_eq!(a.east_asian_font_box_warning(mincho, "JetBrains Mono"), want, "an empty paragraph warns");
 }
@@ -438,33 +438,33 @@ fn the_font_dialog_warns_for_a_missing_font_over_a_selection() {
     a.session.run("text.insert", &json!({"text": "Hello"})).unwrap();
     a.session.run("select.all", &json!({})).unwrap();
     a.session.run("format.font", &json!({"name": "JetBrains Mono"})).unwrap();
-    assert!(a.east_asian_font_box_warning("Wordcraft Mincho Gone", "JetBrains Mono").is_some(), "the Asian box");
-    assert!(a.font_dialog_warning("Wordcraft Dialog Gone").is_some(), "the Latin box");
+    assert!(a.east_asian_font_box_warning("docs Mincho Gone", "JetBrains Mono").is_some(), "the Asian box");
+    assert!(a.font_dialog_warning("docs Dialog Gone").is_some(), "the Latin box");
     assert!(a.font_dialog_warning("JetBrains Mono").is_none(), "an installed font");
     // The ribbon's box over the selection shows the selected text's font: the list decides.
-    assert!(a.font_box_warning("Wordcraft Dialog Gone").is_none());
+    assert!(a.font_box_warning("docs Dialog Gone").is_none());
 }
 
 #[test]
 fn the_asian_box_names_the_face_cjk_text_gets_even_for_a_font_latin_text_uses() {
     // The status bar lists the font with the face its Latin text is drawn in; Chinese, Japanese
     // and Korean text in it would go to the Latin text font or a fallback face instead.
-    let gone = "Wordcraft Both Ways Gone";
+    let gone = "docs Both Ways Gone";
     let mut a = new_app();
     a.session.run("text.insert", &json!({"text": "Hello"})).unwrap();
     a.session.run("select.all", &json!({})).unwrap();
     a.session.run("format.font", &json!({"name": gone})).unwrap();
     assert!(a.font_box_warning(gone).is_some(), "listed for its Latin text");
-    let want = wordcraft_engine::cmd::font::east_asian_shown_as(&a.session.doc, gone, "JetBrains Mono");
+    let want = docs_engine::cmd::font::east_asian_shown_as(&a.session.doc, gone, "JetBrains Mono");
     assert!(want.is_some());
     assert_eq!(a.east_asian_font_box_warning(gone, "JetBrains Mono"), want);
 }
 
-/// The whole app at `width` × 700 with the interface at `percent`, Discord shown, a selection over a document with
+/// The whole app at `width` × 700 with the interface at `percent`, Project shown, a selection over a document with
 /// Track Changes on, past the frames the fonts need.
 fn narrow_harness(width: f32, percent: u16) -> egui_kittest::Harness<'static, WordApp> {
-    let mut a = WordApp::new(wordcraft_engine::Session::new(wordcraft_doc::Document::from_text("Several words here")), crate::Services::default());
-    a.ui.show_discord = true;
+    let mut a = WordApp::new(docs_engine::Session::new(docs_doc::Document::from_text("Several words here")), crate::Services::default());
+    a.ui.show_project = true;
     a.run("ui.interfaceSize", json!({"percent": percent})).unwrap();
     a.run("review.trackChanges", json!({"value": true})).unwrap();
     a.run("select.all", json!({})).unwrap();
@@ -589,7 +589,7 @@ fn status_bar_controls_width_cache_is_per_window_and_avoids_discard_loops() {
     // 1. Multi-window rendering (`Kit`): both wide (800 pt root) and narrow (400 pt child) windows
     // render together on the same egui context each frame without overwriting each other's `status_fit`.
     let kit = Kit::new();
-    let mut a = WordApp::new(wordcraft_engine::Session::new(wordcraft_doc::Document::from_text("Hello")), crate::Services::default());
+    let mut a = WordApp::new(docs_engine::Session::new(docs_doc::Document::from_text("Hello")), crate::Services::default());
 
     let win1 = a.windows.shown();
     a.new_window();
@@ -875,11 +875,11 @@ fn ribbon_and_chrome_buttons_have_responsive_hover_lighting_and_contrast() {
     }
 }
 
-/// #7311: the title bar's Discord community button keeps its solid accent fill and contrasting
+/// #7311: the title bar's Project community button keeps its solid accent fill and contrasting
 /// `on_strong` icon/label in both wide (pill with label) and narrow (compact icon-only) windows,
-/// across Light and Dark themes, and still dispatches `ui.discord` when clicked.
+/// across Light and Dark themes, and still dispatches `ui.project` when clicked.
 #[test]
-fn title_bar_discord_button_keeps_accent_fill_and_icon_contrast_in_wide_and_narrow_windows() {
+fn title_bar_project_button_keeps_accent_fill_and_icon_contrast_in_wide_and_narrow_windows() {
     use egui::accesskit::Role;
 
     fn to_color32(rgba: craft::theme::Rgba) -> egui::Color32 {
@@ -905,18 +905,18 @@ fn title_bar_discord_button_keeps_accent_fill_and_icon_contrast_in_wide_and_narr
     for theme in ["light", "dark"] {
         for (width, expect_compact) in [(1440.0_f32, false), (520.0_f32, true)] {
             let mut a = new_app();
-            a.ui.show_discord = true;
+            a.ui.show_project = true;
             a.run("ui.theme", json!({"value": theme})).unwrap();
             let mut h = crate::test_harness::builder().with_size(egui::vec2(width, 700.0)).build_ui_state(app_frame, a);
             crate::test_harness::frames(&mut h, 10);
 
-            let node = h.get_by_role_and_label(Role::Button, "Discord");
+            let node = h.get_by_role_and_label(Role::Button, "Project");
             let rect = node.rect();
-            assert!(rect.is_positive(), "{theme} {width}: Discord button must be laid out");
+            assert!(rect.is_positive(), "{theme} {width}: Project button must be laid out");
             if expect_compact {
-                assert!(rect.width() <= rect.height() + 4.0, "{theme} {width}: expected compact icon-only Discord button, got {rect:?}");
+                assert!(rect.width() <= rect.height() + 4.0, "{theme} {width}: expected compact icon-only Project button, got {rect:?}");
             } else {
-                assert!(rect.width() > rect.height() + 10.0, "{theme} {width}: expected full labelled Discord pill, got {rect:?}");
+                assert!(rect.width() > rect.height() + 10.0, "{theme} {width}: expected full labelled Project pill, got {rect:?}");
             }
 
             let env = craft::ui::runtime::env::Env::of_root(&h.ctx);
@@ -938,13 +938,13 @@ fn title_bar_discord_button_keeps_accent_fill_and_icon_contrast_in_wide_and_narr
                 }
                 _ => None,
             });
-            let bg = bg.unwrap_or_else(|| panic!("{theme} {width}: expected a filled background rect for Discord button {rect:?}"));
-            assert_eq!(bg.fill, accent_strong, "{theme} {width}: Discord button fill should be accent.strong");
+            let bg = bg.unwrap_or_else(|| panic!("{theme} {width}: expected a filled background rect for Project button {rect:?}"));
+            assert_eq!(bg.fill, accent_strong, "{theme} {width}: Project button fill should be accent.strong");
             if !expect_compact {
                 let min_pill_radius = (rect.height() / 2.0 - 1.5).floor().max(0.0) as u8;
                 assert!(
                     bg.corner_radius.nw >= min_pill_radius,
-                    "{theme} {width}: wide Discord button should have pill corners (>= {min_pill_radius}), got {:?}",
+                    "{theme} {width}: wide Project button should have pill corners (>= {min_pill_radius}), got {:?}",
                     bg.corner_radius
                 );
             }
@@ -958,19 +958,19 @@ fn title_bar_discord_button_keeps_accent_fill_and_icon_contrast_in_wide_and_narr
             });
             assert!(
                 icon_tinted_on_strong,
-                "{theme} {width}: Discord icon inside {rect:?} must paint in text.on_strong ({on_strong:?}), not accent ink"
+                "{theme} {width}: Project icon inside {rect:?} must paint in text.on_strong ({on_strong:?}), not accent ink"
             );
 
             if !expect_compact {
                 let has_label = shapes.iter().any(|s| match s {
-                    egui::Shape::Text(t) => rect.expand(1.5).contains_rect(s.visual_bounding_rect()) && t.galley.text() == "Discord",
+                    egui::Shape::Text(t) => rect.expand(1.5).contains_rect(s.visual_bounding_rect()) && t.galley.text() == "Project",
                     _ => false,
                 });
-                assert!(has_label, "{theme} {width}: wide Discord pill must paint its \"Discord\" label");
+                assert!(has_label, "{theme} {width}: wide Project pill must paint its \"Project\" label");
             }
 
-            // Clicking the button dispatches `ui.discord` and opens the community URL.
-            h.get_by_role_and_label(Role::Button, "Discord").click();
+            // Clicking the button dispatches `ui.project` and opens the community URL.
+            h.get_by_role_and_label(Role::Button, "Project").click();
             let mut opened = None;
             for _ in 0..4 {
                 crate::test_harness::step(&mut h);
@@ -982,18 +982,18 @@ fn title_bar_discord_button_keeps_accent_fill_and_icon_contrast_in_wide_and_narr
             }
             assert_eq!(
                 opened.as_deref(),
-                Some("https://discord.gg/artcraft"),
-                "{theme} {width}: clicking the Discord button should open the community URL"
+                Some("https://github.com/DarbotLM/docs"),
+                "{theme} {width}: clicking the Project button should open the community URL"
             );
         }
     }
 }
 
-/// #7445: the title bar's Discord community button uses the dedicated single-ink `discordPill` icon
+/// #7445: the title bar's Project community button uses the dedicated single-ink `projectPill` icon
 /// with `on_strong` contrast over the solid accent pill, while the ribbon's Review › Help › Community
-/// Discord button retains the branded `discord` icon with `class="accent"` ink.
+/// Project button retains the branded `project` icon with `class="accent"` ink.
 #[test]
-fn discord_icons_distinguish_title_bar_pill_and_ribbon_accent() {
+fn project_icons_distinguish_title_bar_pill_and_ribbon_accent() {
     use egui::accesskit::Role;
 
     fn to_color32(rgba: craft::theme::Rgba) -> egui::Color32 {
@@ -1018,7 +1018,7 @@ fn discord_icons_distinguish_title_bar_pill_and_ribbon_accent() {
 
     for theme in ["light", "dark"] {
         let mut a = new_app();
-        a.ui.show_discord = true;
+        a.ui.show_project = true;
         a.ui.language = "en".into();
         a.run("ui.theme", json!({"value": theme})).unwrap();
         a.run("ui.tab", json!({"tab": "Help"})).unwrap();
@@ -1033,10 +1033,10 @@ fn discord_icons_distinguish_title_bar_pill_and_ribbon_accent() {
         let mut shapes = Vec::new();
         collect_shapes(&h.output().shapes, &mut shapes);
 
-        // 1. Title-bar button uses discordPill icon (single-ink text.on_strong).
-        let title_bar_node = h.get_by_role_and_label(Role::Button, "Discord");
+        // 1. Title-bar button uses projectPill icon (single-ink text.on_strong).
+        let title_bar_node = h.get_by_role_and_label(Role::Button, "Project");
         let title_bar_rect = title_bar_node.rect();
-        assert!(title_bar_rect.is_positive(), "{theme}: Title-bar Discord button must be laid out");
+        assert!(title_bar_rect.is_positive(), "{theme}: Title-bar Project button must be laid out");
 
         let title_bar_icon_on_strong = shapes.iter().any(|s| match s {
             egui::Shape::Mesh(mesh) => {
@@ -1045,15 +1045,15 @@ fn discord_icons_distinguish_title_bar_pill_and_ribbon_accent() {
             }
             _ => false,
         });
-        assert!(title_bar_icon_on_strong, "{theme}: Title-bar Discord icon inside {title_bar_rect:?} must paint in text.on_strong ({on_strong:?})");
+        assert!(title_bar_icon_on_strong, "{theme}: Title-bar Project icon inside {title_bar_rect:?} must paint in text.on_strong ({on_strong:?})");
 
-        // 2. Ribbon Help › Community Discord button uses discord icon with class="accent".
+        // 2. Ribbon Help › Community Project button uses project icon with class="accent".
         let ribbon_node = h
             .query_all_by_role(Role::Button)
-            .find(|n| n.accesskit_node().label().is_some_and(|l| l.contains("Discord")) && n.rect() != title_bar_rect)
-            .expect("Ribbon Community Discord button");
+            .find(|n| n.accesskit_node().label().is_some_and(|l| l.contains("Project")) && n.rect() != title_bar_rect)
+            .expect("Ribbon Community Project button");
         let ribbon_rect = ribbon_node.rect();
-        assert!(ribbon_rect.is_positive(), "{theme}: Ribbon Community Discord button must be laid out");
+        assert!(ribbon_rect.is_positive(), "{theme}: Ribbon Community Project button must be laid out");
 
         let ribbon_icon_accent = shapes.iter().any(|s| match s {
             egui::Shape::Mesh(mesh) => {
@@ -1062,7 +1062,7 @@ fn discord_icons_distinguish_title_bar_pill_and_ribbon_accent() {
             }
             _ => false,
         });
-        assert!(ribbon_icon_accent, "{theme}: Ribbon Community Discord icon inside {ribbon_rect:?} must paint in accent.solid ({accent_solid:?})");
+        assert!(ribbon_icon_accent, "{theme}: Ribbon Community Project icon inside {ribbon_rect:?} must paint in accent.solid ({accent_solid:?})");
     }
 }
 
@@ -1179,7 +1179,7 @@ fn the_title_bar_search_keeps_its_index_until_the_commands_or_the_language_chang
     crate::test_harness::frames(&mut h, 4);
     assert!(std::sync::Arc::ptr_eq(&built, &index(&h)), "idle passes keep the index");
 
-    let same_commands = wordcraft_engine::Registry::new(h.state().session.registry.all().to_vec());
+    let same_commands = docs_engine::Registry::new(h.state().session.registry.all().to_vec());
     h.state_mut().session.registry = std::sync::Arc::new(same_commands);
     crate::test_harness::frames(&mut h, 1);
     let rebuilt = index(&h);

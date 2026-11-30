@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs" xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+  <?ifndef HasCraftFontLicences ?>
+  <?define HasCraftFontLicences=0 ?>
+  <?endif?>
+  <Package Name="docs" Manufacturer="DarbotLM" Version="$(var.Version)" UpgradeCode="E32649D3-C5CD-4071-93AE-85D429F33CB7" Scope="perUserOrMachine" Compressed="yes" Language="1033">
+    <SummaryInformation Description="docs word processor" Manufacturer="DarbotLM" />
+    <?include $(sys.SOURCEFILEDIR)install-policy.wxi?>
+    <!-- Same-version upgrades let successive pre-releases of one X.Y.Z replace each other
+         (MSI versions are numeric, so 1.2.3-rc.1 and 1.2.3-rc.2 are both 1.2.3). -->
+    <MajorUpgrade AllowSameVersionUpgrades="yes" DowngradeErrorMessage="A newer version of docs is already installed." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+
+    <Icon Id="docsIcon.ico" SourceFile="$(var.IconPath)" />
+    <Property Id="ARPPRODUCTICON" Value="docsIcon.ico" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/DarbotLM/docs" />
+
+    <!-- Installer UI (#198): WixUI_Minimal is welcome + license, progress, then a finish page so
+         people can see the install worked. Its dialogs and bitmaps are WiX's own
+         (WixToolset.UI.wixext); package.ps1 builds the license RTF from LICENSE-MIT and
+         LICENSE-APACHE. The finish page offers to launch docs (ticked by default) through
+         WixShellExec (WixToolset.Util.wixext); silent installs (/qn) never show it. -->
+    <WixVariable Id="WixUILicenseRtf" Value="$(var.LicenseRtf)" />
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOXTEXT" Value="Launch docs" />
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOX" Value="1" />
+    <Property Id="WixShellExecTarget" Value="[#docsExe]" />
+    <CustomAction Id="Launchdocs" BinaryRef="Wix4UtilCA_$(sys.BUILDARCHSHORT)" DllEntry="WixShellExec" Impersonate="yes" Return="ignore" />
+    <UI>
+      <ui:WixUI Id="WixUI_Minimal" />
+      <Publish Dialog="ExitDialog" Control="Finish" Event="DoAction" Value="Launchdocs" Condition="WIXUI_EXITDIALOGOPTIONALCHECKBOX = 1 AND NOT Installed" />
+    </UI>
+
+    <StandardDirectory Id="ProgramFiles6432Folder">
+      <Directory Id="CraftSuiteFolder" Name="darbotlm">
+        <Directory Id="INSTALLFOLDER" Name="docs" />
+      </Directory>
+    </StandardDirectory>
+    <StandardDirectory Id="ProgramMenuFolder" />
+
+    <Feature Id="Main" Title="docs" Level="1">
+      <ComponentGroupRef Id="AppNotices" />
+      <?if $(var.HasCraftFontLicences) = 1 ?>
+      <ComponentGroupRef Id="CraftFontLicences" />
+      <?endif?>
+      <ComponentGroupRef Id="docsFiles" />
+    </Feature>
+  </Package>
+
+  <Fragment>
+    <ComponentGroup Id="AppNotices" Directory="INSTALLFOLDER">
+      <Files Include="$(var.AppNoticesDir)\**" />
+    </ComponentGroup>
+    <?if $(var.HasCraftFontLicences) = 1 ?>
+    <ComponentGroup Id="CraftFontLicences" Directory="INSTALLFOLDER">
+      <Files Include="$(var.DocsDir)\**" />
+    </ComponentGroup>
+    <?endif?>
+    <ComponentGroup Id="docsFiles" Directory="INSTALLFOLDER">
+      <Component Id="docsApp" Guid="27066701-8504-44AF-B85D-B48E84AD9AC4">
+        <File Id="docsExe" Source="$(var.BinDir)\docs.exe" KeyPath="yes">
+          <Shortcut Id="StartMenuShortcut" Directory="ProgramMenuFolder" Name="docs" Description="docs word processor" WorkingDirectory="INSTALLFOLDER" Advertise="yes" Icon="docsIcon.ico" IconIndex="0" />
+        </File>
+
+        <RegistryValue Root="HKMU" Key="Software\Microsoft\Windows\CurrentVersion\App Paths\docs.exe" Value="[#docsExe]" Type="string" />
+      <RegistryValue Root="HKMU" Key="Software\docs" Name="InstallDir" Value="[INSTALLFOLDER]" Type="string" />
+      </Component>
+
+      <!-- File associations (#295). Each document type gets a docs ProgId (name, icon, open
+           command) and is listed under the extension's OpenWithProgids, so docs shows in
+           Explorer's "Open with". The Word, RTF and ODT types are also docs's Capabilities
+           (RegisteredApplications), so it appears in Settings › Default apps, where the user
+           makes it the default (File › Options › General opens that page). Nothing here sets an
+           extension's default: the installer never takes over .docx from another app. Markdown and
+           plain text are only "Open with" candidates. Removed again on uninstall. -->
+      <Component Id="docsFileTypes" Guid="F31235D9-D247-4CB1-A22E-7B7B0AFAD245">
+        <RegistryValue Root="HKMU" Key="Software\RegisteredApplications" Name="docs" Value="Software\docs\Capabilities" Type="string" KeyPath="yes" />
+        <RegistryValue Root="HKMU" Key="Software\docs\Capabilities" Name="ApplicationName" Value="docs" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\docs\Capabilities" Name="ApplicationDescription" Value="Write and design documents; open and save Word files." Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\docs\Capabilities" Name="ApplicationIcon" Value="&quot;[#docsExe]&quot;,0" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\docs.exe" Name="FriendlyAppName" Value="docs" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\docs.exe\shell\open\command" Value="&quot;[#docsExe]&quot; &quot;%1&quot;" Type="string" />
+
+        <ProgId Id="docs.Document" Description="Word Document" Icon="docsExe" IconIndex="0" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\docs.Document\shell\open\command" Value="&quot;[#docsExe]&quot; &quot;%1&quot;" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.docx\OpenWithProgids" Name="docs.Document" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\docs.exe\SupportedTypes" Name=".docx" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\docs\Capabilities\FileAssociations" Name=".docx" Value="docs.Document" Type="string" />
+
+        <ProgId Id="docs.DocumentMacroEnabled" Description="Word Macro-Enabled Document" Icon="docsExe" IconIndex="0" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\docs.DocumentMacroEnabled\shell\open\command" Value="&quot;[#docsExe]&quot; &quot;%1&quot;" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.docm\OpenWithProgids" Name="docs.DocumentMacroEnabled" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\docs.exe\SupportedTypes" Name=".docm" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\docs\Capabilities\FileAssociations" Name=".docm" Value="docs.DocumentMacroEnabled" Type="string" />
+
+        <ProgId Id="docs.Template" Description="Word Template" Icon="docsExe" IconIndex="0" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\docs.Template\shell\open\command" Value="&quot;[#docsExe]&quot; &quot;%1&quot;" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.dotx\OpenWithProgids" Name="docs.Template" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\docs.exe\SupportedTypes" Name=".dotx" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\docs\Capabilities\FileAssociations" Name=".dotx" Value="docs.Template" Type="string" />
+
+        <ProgId Id="docs.TemplateMacroEnabled" Description="Word Macro-Enabled Template" Icon="docsExe" IconIndex="0" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\docs.TemplateMacroEnabled\shell\open\command" Value="&quot;[#docsExe]&quot; &quot;%1&quot;" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.dotm\OpenWithProgids" Name="docs.TemplateMacroEnabled" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\docs.exe\SupportedTypes" Name=".dotm" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\docs\Capabilities\FileAssociations" Name=".dotm" Value="docs.TemplateMacroEnabled" Type="string" />
+
+        <ProgId Id="docs.LegacyDocument" Description="Legacy Word Document" Icon="docsExe" IconIndex="0" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\docs.LegacyDocument\shell\open\command" Value="&quot;[#docsExe]&quot; &quot;%1&quot;" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.doc\OpenWithProgids" Name="docs.LegacyDocument" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\docs.exe\SupportedTypes" Name=".doc" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\docs\Capabilities\FileAssociations" Name=".doc" Value="docs.LegacyDocument" Type="string" />
+
+        <ProgId Id="docs.LegacyTemplate" Description="Legacy Word Template" Icon="docsExe" IconIndex="0" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\docs.LegacyTemplate\shell\open\command" Value="&quot;[#docsExe]&quot; &quot;%1&quot;" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.dot\OpenWithProgids" Name="docs.LegacyTemplate" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\docs.exe\SupportedTypes" Name=".dot" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\docs\Capabilities\FileAssociations" Name=".dot" Value="docs.LegacyTemplate" Type="string" />
+
+        <ProgId Id="docs.RichText" Description="Rich Text Document" Icon="docsExe" IconIndex="0" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\docs.RichText\shell\open\command" Value="&quot;[#docsExe]&quot; &quot;%1&quot;" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.rtf\OpenWithProgids" Name="docs.RichText" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\docs.exe\SupportedTypes" Name=".rtf" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\docs\Capabilities\FileAssociations" Name=".rtf" Value="docs.RichText" Type="string" />
+
+        <ProgId Id="docs.OpenDocumentText" Description="OpenDocument Text" Icon="docsExe" IconIndex="0" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\docs.OpenDocumentText\shell\open\command" Value="&quot;[#docsExe]&quot; &quot;%1&quot;" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.odt\OpenWithProgids" Name="docs.OpenDocumentText" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\docs.exe\SupportedTypes" Name=".odt" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\docs\Capabilities\FileAssociations" Name=".odt" Value="docs.OpenDocumentText" Type="string" />
+
+        <ProgId Id="docs.Markdown" Description="Markdown Document" Icon="docsExe" IconIndex="0" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\docs.Markdown\shell\open\command" Value="&quot;[#docsExe]&quot; &quot;%1&quot;" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.md\OpenWithProgids" Name="docs.Markdown" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\docs.exe\SupportedTypes" Name=".md" Value="" Type="string" />
+
+        <ProgId Id="docs.PlainText" Description="Text Document" Icon="docsExe" IconIndex="0" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\docs.PlainText\shell\open\command" Value="&quot;[#docsExe]&quot; &quot;%1&quot;" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.txt\OpenWithProgids" Name="docs.PlainText" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\docs.exe\SupportedTypes" Name=".txt" Value="" Type="string" />
+      </Component>
+
+      <Component Id="docsCli">
+        <File Id="docsCliExe" Source="$(var.BinDir)\docs-cli.exe" KeyPath="yes" />
+      </Component>
+    </ComponentGroup>
+  </Fragment>
+</Wix>

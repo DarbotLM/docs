@@ -147,7 +147,7 @@ pub fn context_menu_visible(app: &WordApp) -> bool {
         && app.session.math.is_none()
         && app.session.cell_range().is_none()
         && !crate::ribbon::has_picture_selected(&app.session)
-        && wordcraft_engine::cmd::objects::object_selection(&app.session).is_none()
+        && docs_engine::cmd::objects::object_selection(&app.session).is_none()
 }
 
 /// The bar's controls in two rows, like Word's: font, size, grow and shrink; then B I U S, the
@@ -155,7 +155,7 @@ pub fn context_menu_visible(app: &WordApp) -> bool {
 /// command while the pointer rests on it; the context menu's copy of the bar (which calls this
 /// from `canvas/context_menu.rs`) previews nothing.
 pub(crate) fn members(app: &mut WordApp, ui: &mut Ui, preview: bool) {
-    let st = wordcraft_engine::cmd::format::cached_state(&app.session);
+    let st = docs_engine::cmd::format::cached_state(&app.session);
     let flag = |k: &str| match st.get(k) {
         Some(Value::Bool(b)) => *b,
         Some(Value::String(s)) => !s.is_empty() && s != "none",
@@ -167,7 +167,7 @@ pub(crate) fn members(app: &mut WordApp, ui: &mut Ui, preview: bool) {
         .doc
         .para_at(&app.session.sel.focus)
         .map(|_| {
-            let r = wordcraft_engine::cmd::para::selection_para(&app.session);
+            let r = docs_engine::cmd::para::selection_para(&app.session);
             r.align.visual(r.bidi)
         })
         .unwrap_or_default();
@@ -193,10 +193,8 @@ pub(crate) fn members(app: &mut WordApp, ui: &mut Ui, preview: bool) {
                     }
 
                     let size = st.get("size").and_then(Value::as_f64).map(number_text).unwrap_or_default();
-                    let sizes: Vec<Entry<String>> = wordcraft_engine::cmd::format::SIZES
-                        .iter()
-                        .map(|s| Entry::new(number_text(f64::from(*s)), number_text(f64::from(*s))))
-                        .collect();
+                    let sizes: Vec<Entry<String>> =
+                        docs_engine::cmd::format::SIZES.iter().map(|s| Entry::new(number_text(f64::from(*s)), number_text(f64::from(*s)))).collect();
                     let mut text = size.clone();
                     let combo = ComboBox::new(tl!("Font Size").to_string(), Bind::bound(&mut text), &sizes).show(ui);
                     follow_list(app, preview, &combo.preview, |v| {
@@ -233,7 +231,7 @@ pub(crate) fn members(app: &mut WordApp, ui: &mut Ui, preview: bool) {
 
                     let hl = crate::colors::highlight_split(ui, app, tl!("Text Highlight Color").to_string());
                     follow_list(app, preview, &hl.preview, |c| {
-                        wordcraft_doc::props::Highlight::ALL
+                        docs_doc::props::Highlight::ALL
                             .iter()
                             .find(|h| h.rgb().as_ref() == Some(c))
                             .map(|h| ("format.highlight".to_string(), json!({"color": h.ooxml()})))
@@ -259,7 +257,7 @@ pub(crate) fn members(app: &mut WordApp, ui: &mut Ui, preview: bool) {
                     }
                     let _ = Divider::vertical().show(ui);
 
-                    use wordcraft_doc::Align as A;
+                    use docs_doc::Align as A;
                     for (id, icon, a) in [
                         ("para.alignLeft", "alignLeft", A::Left),
                         ("para.alignCenter", "alignCenter", A::Center),

@@ -11,12 +11,12 @@ its own PR.
   events per child, so three-window tests can target one child.
 - Not in scope: the cursor on non-root windows (C5-5, `cursor::image_target`) gets its own issue.
 
-## 2. Repin craft-libs in WordCraft
+## 2. Repin craft-libs in docs
 
 Brings storytold/craft-libs#3290 (one modal stack across windows) and the two changes above. Stage 3 of
 #7671 does this repin.
 
-## 3. WordCraft PR (Fixes #7822)
+## 3. docs PR (Fixes #7822)
 
 Code is in `crates/ui-egui/src/` unless noted.
 
@@ -34,5 +34,5 @@ Code is in `crates/ui-egui/src/` unless noted.
 
 Tests: the table in the specification, in `windows/tests.rs` and `documents.rs`.
 
-Checks: `cargo fmt --all --check`, `cargo clippy -p wordcraft-ui-egui --all-targets -- -D warnings`,
-`cargo test -p wordcraft-ui-egui`, `cargo xtask layers`, `cargo xtask wasm`.
+Checks: `cargo fmt --all --check`, `cargo clippy -p docs-ui-egui --all-targets -- -D warnings`,
+`cargo test -p docs-ui-egui`, `cargo xtask layers`, `cargo xtask wasm`.

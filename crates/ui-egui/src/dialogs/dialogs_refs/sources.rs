@@ -13,10 +13,10 @@ use craft::ui::pickers::Select;
 use craft::ui::runtime::env::{Env, Label};
 use craft::ui::sections::{DialogRole, FooterButton};
 use craft::ui::text::TextField;
+use docs_doc::Source;
 use egui::Ui;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
-use wordcraft_doc::Source;
 
 use crate::WordApp;
 use crate::dialogs::host::{Asks, DialogHooks, Filed, FormHost, WordForm, open_form, open_form_with};

@@ -56,12 +56,7 @@ pub(super) fn table_design(row: &mut RibbonRow<'_>, app: &mut WordApp) {
     let current = look.and_then(|_| {
         let (tp, _, _) = app.session.sel.focus.path.cell()?;
         let id = app.session.doc.table(app.session.sel.focus.story, &tp)?.props.style.clone()?;
-        app.session
-            .doc
-            .styles
-            .get(&id)
-            .filter(|st| st.kind == wordcraft_doc::StyleKind::Table)
-            .map(wordcraft_engine::cmd::table_style::is_builtin_table_style)
+        app.session.doc.styles.get(&id).filter(|st| st.kind == docs_doc::StyleKind::Table).map(docs_engine::cmd::table_style::is_builtin_table_style)
     });
     let can_modify = current.is_some();
     // Built-in table styles can't be deleted.
@@ -123,9 +118,7 @@ fn cell_size_boxes(ui: &mut Ui, app: &mut WordApp) {
     let row = t.rows.get(r).map(|x| x.props.clone()).unwrap_or_default();
     let stored_w = t.grid.get(t.grid_col(r, c)).copied();
     let laid = app.session.layout().pages.iter().flat_map(|pg| pg.items.iter()).find_map(|it| match it {
-        wordcraft_layout::Placed::Cell { rect, table, row, cell, story: st, .. } if *table == tp && *row == r && *cell == c && *st == story => {
-            Some(*rect)
-        }
+        docs_layout::Placed::Cell { rect, table, row, cell, story: st, .. } if *table == tp && *row == r && *cell == c && *st == story => Some(*rect),
         _ => None,
     });
     // The row's own height: a vertically merged cell's box spans several rows, so take the
@@ -137,13 +130,13 @@ fn cell_size_boxes(ui: &mut Ui, app: &mut WordApp) {
         .iter()
         .flat_map(|pg| pg.items.iter())
         .filter_map(|it| match it {
-            wordcraft_layout::Placed::Cell { rect, table, row, story: st, .. } if *table == tp && *row == r && *st == story => Some(rect.h),
+            docs_layout::Placed::Cell { rect, table, row, story: st, .. } if *table == tp && *row == r && *st == story => Some(rect.h),
             _ => None,
         })
         .reduce(f32::min);
     let h0 = row.height.or(row_h).unwrap_or(0.0);
     let w0 = laid.map(|x| x.w).or(stored_w).unwrap_or(0.0);
-    let exact = row.height_rule == wordcraft_doc::props::HeightRule::Exact;
+    let exact = row.height_rule == docs_doc::props::HeightRule::Exact;
     let (height_units, width_units) = (crate::options::lengths(app.session.units()), crate::options::lengths(app.session.units()));
     // As the old ribbon and Layout › Paragraph: a visible label beside each field, two decimals ("0.20").
     let caption = |label: &'static str| Text::new(tl!(label)).role(TypeRole::Caption);
@@ -203,7 +196,7 @@ pub(super) fn table_layout(row: &mut RibbonRow<'_>, app: &mut WordApp) {
             .show(ui);
         ToggleButton::command(CommandRef::new("table.eraser"))
             .label(tl!("Eraser").to_string())
-            .icon(IconId::new("wordcraft.eraser"))
+            .icon(IconId::new("docs.eraser"))
             .arrangement(Arrangement::Stacked)
             .selected(app.canvas.table_tool == Some(TableTool::Erase))
             .show(ui);

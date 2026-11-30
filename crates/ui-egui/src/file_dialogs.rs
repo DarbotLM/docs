@@ -28,9 +28,9 @@ const DOCUMENTS: &[&str] =
 pub fn open_filters(purpose: &str) -> &'static [(&'static str, &'static [&'static str])] {
     match purpose {
         "picture" => &[("Pictures", PICTURES)],
-        "font" => &[("Fonts", wordcraft_fonts::FONT_FILE_EXTS)],
+        "font" => &[("Fonts", docs_fonts::FONT_FILE_EXTS)],
         "sources" => &[("Word sources", &["xml"]), ("All files", &["*"])],
-        "recipients" => &[("Recipient lists", wordcraft_engine::cmd::mailings::RECIPIENT_EXTENSIONS), ("All files", &["*"])],
+        "recipients" => &[("Recipient lists", docs_engine::cmd::mailings::RECIPIENT_EXTENSIONS), ("All files", &["*"])],
         _ => &[("Documents", DOCUMENTS), ("Word document", &["docx"]), ("All files", &["*"])],
     }
 }
@@ -108,7 +108,7 @@ impl WordApp {
         self.file_dialog.is_some()
     }
 
-    /// Forces the fallback chooser for every file dialog (`WORDCRAFT_FILE_DIALOG=builtin`).
+    /// Forces the fallback chooser for every file dialog (`DOCS_FILE_DIALOG=builtin`).
     pub fn with_fallback_chooser(mut self, on: bool) -> Self {
         self.fallback_chooser = on;
         self
@@ -193,7 +193,7 @@ impl WordApp {
     /// Do what the dialog was for with files the host handed over as bytes (the browser's picker
     /// reads them: a name and the data, no path). Only Add Font takes more than one.
     fn finish_contents(&mut self, after: AfterPick, mut files: Vec<(String, Vec<u8>)>) -> Result<Value, String> {
-        use wordcraft_engine::cmd::insert::base64_encode;
+        use docs_engine::cmd::insert::base64_encode;
         if files.is_empty() {
             return self.finish_pick(after, None);
         }
@@ -320,7 +320,7 @@ impl WordApp {
                         }
                     }
                     // Word XML even over a Word 2003 XML file, which a save by path would keep.
-                    let format = if ext == "xml" { wordcraft_engine::cmd::file::FORMAT_FLAT_OPC } else { crate::print_page::EXPORT_WORD_2003 };
+                    let format = if ext == "xml" { docs_engine::cmd::file::FORMAT_FLAT_OPC } else { crate::print_page::EXPORT_WORD_2003 };
                     self.run("file.saveAs", json!({"path": path, "format": format}))
                 } else {
                     self.run("file.saveAs", json!({"path": path}))
@@ -442,7 +442,7 @@ impl WordApp {
         // app's own.
         let saved = self.session.prefs.user_templates_folder.as_deref().map(str::trim).filter(|f| !f.is_empty());
         match saved {
-            Some(f) if wordcraft_engine::cmd::user_templates::check_dir(f).is_ok() && std::path::Path::new(f).is_dir() => {
+            Some(f) if docs_engine::cmd::user_templates::check_dir(f).is_ok() && std::path::Path::new(f).is_dir() => {
                 Some(std::path::PathBuf::from(f))
             }
             Some(f) => {
@@ -484,7 +484,7 @@ impl WordApp {
     }
 
     /// The request that asks where to save a copy in export format `ext`: the format's name and type,
-    /// so the chooser's type menu shows it. Also what Browse in WordCraft… asks again for a pending export.
+    /// so the chooser's type menu shows it. Also what Browse in docs… asks again for a pending export.
     pub(crate) fn export_request(&self, ext: &str) -> PickRequest {
         let file_ext = crate::print_page::export_file_ext(ext).to_string();
         let name = format!("{}.{}", self.title_stem(), file_ext);
@@ -550,8 +550,8 @@ mod picture_dispatch_tests {
             // Routing depends on the supplied name; the insertion decoder probes these PNG bytes.
             let bytes = crate::paste_picture::png_from_rgba(4, 4, vec![200; 4 * 4 * 4]).unwrap();
             let files = Arc::new(ScriptedFiles::held());
-            let host = Host::builder(AppInfo { id: "wordcraft-test", name: "WordCraft", version: "0" }).files(files.clone()).build();
-            let session = wordcraft_engine::Session::new(wordcraft_doc::Document::new());
+            let host = Host::builder(AppInfo { id: "docs-test", name: "docs", version: "0" }).files(files.clone()).build();
+            let session = docs_engine::Session::new(docs_doc::Document::new());
             let mut app = WordApp::new(session, crate::Services::default()).with_host(Arc::new(host));
             let document = app.session.document_id();
             app.pick_picture();
@@ -567,7 +567,7 @@ mod picture_dispatch_tests {
 
             let (intake, sender) = FileIntake::new(craft::host::Wake::none());
             let services = crate::Services { intake: Some(intake), ..Default::default() };
-            let mut dropped = WordApp::new(wordcraft_engine::Session::new(wordcraft_doc::Document::new()), services);
+            let mut dropped = WordApp::new(docs_engine::Session::new(docs_doc::Document::new()), services);
             let document = dropped.session.document_id();
             sender.dropped(vec![DroppedFile { path: None, name, bytes: Some(bytes.into()) }]);
             dropped.drain_inbox();

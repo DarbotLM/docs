@@ -6,10 +6,10 @@ use craft::ui::pickers::Select;
 use craft::ui::runtime::env::Label;
 use craft::ui::sections::{DialogRole, FooterButton, Section};
 use craft::ui::text::{NumberField, TextField};
+use docs_engine::cmd::mailings::{ENVELOPE_SIZES, LABEL_PRODUCTS};
+use docs_geom::Region;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
-use wordcraft_engine::cmd::mailings::{ENVELOPE_SIZES, LABEL_PRODUCTS};
-use wordcraft_geom::Region;
 
 use crate::WordApp;
 use crate::dialogs::host::{Asks, WordForm, labelled, open_form};

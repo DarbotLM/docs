@@ -7,9 +7,9 @@
 use craft::keymap::{Binding, CommandDef, Keymap, Overrides};
 use craft::menu::shortcuts::{Area, DialogState, Layout, Options, Outcome, ShortcutsDialog};
 use craft::ui::dialog::{DialogId, DialogResult, DialogStack, FieldRefusal, StackDialog, dialog_id};
+use docs_engine::ribbon::{CONTEXTUAL_TABS, TABS};
 use egui::{Context, Ui};
 use serde_json::{Value, json};
-use wordcraft_engine::ribbon::{CONTEXTUAL_TABS, TABS};
 
 use super::host::{DialogHooks, Settle, open_with};
 use crate::WordApp;
@@ -200,16 +200,16 @@ pub(crate) fn open(app: &mut WordApp, _name: &str, _params: &Value, parent: Opti
 mod tests {
     use craft::keymap::{Binding, CommandRef};
     use craft::ui::dialog::dialog_id;
+    use docs_engine::Session;
     use egui::accesskit::Role;
     use egui_kittest::kittest::{By, NodeT, Queryable};
     use serde_json::json;
-    use wordcraft_engine::Session;
 
     use super::KEY;
     use crate::{Services, WordApp};
 
     fn app() -> WordApp {
-        WordApp::new(Session::new(wordcraft_doc::Document::new()), Services::default())
+        WordApp::new(Session::new(docs_doc::Document::new()), Services::default())
     }
 
     /// The bindings the session's overrides give `id`; `None` when the command has no override.

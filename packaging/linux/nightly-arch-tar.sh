@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Stage the WordCraft Nightly-only handoff for the Arch packager.
+# Stage the docs Nightly-only handoff for the Arch packager.
 set -euo pipefail
 
 here="$(cd "$(dirname "$0")" && pwd)"
@@ -11,9 +11,9 @@ stage="$work/$basename"
 
 mkdir -p "$work"
 cp -R "$source_tree" "$stage"
-mkdir "$stage/bin/.wordcraft-nightly"
-mv "$stage/bin/wordcraft" "$stage/bin/.wordcraft-nightly/wordcraft"
-cp "$here/nightly-launcher.sh" "$stage/bin/wordcraft"
-chmod 755 "$stage/bin/wordcraft"
+mkdir "$stage/bin/.docs-nightly"
+mv "$stage/bin/docs" "$stage/bin/.docs-nightly/docs"
+cp "$here/nightly-launcher.sh" "$stage/bin/docs"
+chmod 755 "$stage/bin/docs"
 tar -C "$work" -czf "$destination/$basename.tar.gz" "$basename"
 echo "wrote $destination/$basename.tar.gz"

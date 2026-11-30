@@ -8,7 +8,7 @@ use super::select::{
 };
 use super::shape::{NO_TEXT_BOX, can_link, has_text_box, link_text_box, set_text_body, shape_effects, text_box_target};
 use super::{CmdError, CommandSpec, InlineObject, Pos, Rgb, Selection, Spin, TextVert, VAlign, Wrap, WrapText, json, p, sel_result};
-use wordcraft_doc::picfx::PicFx;
+use docs_doc::picfx::PicFx;
 
 fn run_rotation(s: &mut crate::Session, v: &serde_json::Value, pred: impl Fn(&InlineObject) -> bool) -> crate::CmdResult {
     let deg = p::req_f32(v, "degrees")?;
@@ -21,11 +21,11 @@ fn run_rotation(s: &mut crate::Session, v: &serde_json::Value, pred: impl Fn(&In
 
 /// Returns the section properties of the target object's anchor story (including text boxes anchored
 /// in a later body section or header/footer), falling back to `page::sect`.
-fn target_sect(s: &crate::Session) -> wordcraft_doc::SectionProps {
+fn target_sect(s: &crate::Session) -> docs_doc::SectionProps {
     if let Some((pos, _)) = selected_or_text_box(s) {
         let i = match pos.story {
-            wordcraft_doc::StoryRef::Body => s.doc.section_index_of(pos.path.0.first().copied().unwrap_or(0) as usize),
-            wordcraft_doc::StoryRef::Part(id) => crate::cmd::page::section_of_part(s, id),
+            docs_doc::StoryRef::Body => s.doc.section_index_of(pos.path.0.first().copied().unwrap_or(0) as usize),
+            docs_doc::StoryRef::Part(id) => crate::cmd::page::section_of_part(s, id),
         };
         if let Some((_, sp)) = s.doc.sections().get(i) {
             return (*sp).clone();
@@ -158,10 +158,10 @@ pub fn specs() -> Vec<CommandSpec> {
             } else {
                 return Err(CmdError::Params("`path` or `data` required".into()));
             };
-            let (px_w, px_h) = wordcraft_geom::picture::probe(&bytes)
+            let (px_w, px_h) = docs_geom::picture::probe(&bytes)
                 .map(|p| (p.width, p.height))
                 .map_err(|e| match e {
-                    wordcraft_geom::picture::Refusal::Unsupported(why) => CmdError::Failed(why.into()),
+                    docs_geom::picture::Refusal::Unsupported(why) => CmdError::Failed(why.into()),
                     _ => CmdError::Failed("not a supported image".into()),
                 })?;
             let key = s.doc.add_media(bytes.clone(), crate::cmd::insert::image_ext(&bytes));
@@ -246,8 +246,8 @@ pub fn specs() -> Vec<CommandSpec> {
                 if f.wrap == Wrap::Inline {
                     f.wrap = Wrap::Square;
                 }
-                f.h_rel = wordcraft_doc::para::Anchor::Margin;
-                f.v_rel = wordcraft_doc::para::Anchor::Margin;
+                f.h_rel = docs_doc::para::Anchor::Margin;
+                f.v_rel = docs_doc::para::Anchor::Margin;
                 (f.h_align, f.v_align) = (None, None);
                 let (tw, th) = (sect.text_width(), sect.text_height());
                 let col = if preset.ends_with("Left") { 0.0 } else if preset.ends_with("Right") { tw - size.0 } else { (tw - size.0) / 2.0 };
@@ -268,7 +268,7 @@ pub fn specs() -> Vec<CommandSpec> {
                 if f.wrap == Wrap::Inline {
                     f.wrap = Wrap::Square;
                 }
-                f.h_rel = wordcraft_doc::para::Anchor::Margin;
+                f.h_rel = docs_doc::para::Anchor::Margin;
                 f.h_align = None;
                 f.x = match h.as_str() {
                     "left" => 0.0,
@@ -311,7 +311,7 @@ pub fn specs() -> Vec<CommandSpec> {
             let n = p::u64(v, "index").unwrap_or(0) as usize;
             let list = all_objects(s);
             let (pos, _) = list.into_iter().nth(n).ok_or_else(|| CmdError::Failed("no such object".into()))?;
-            let end = Pos { off: pos.off + wordcraft_doc::para::OBJ.len_utf8(), ..pos.clone() };
+            let end = Pos { off: pos.off + docs_doc::para::OBJ.len_utf8(), ..pos.clone() };
             s.sel = Selection { anchor: pos, focus: end };
             sel_result(s)
         })
@@ -337,7 +337,7 @@ pub fn specs() -> Vec<CommandSpec> {
                             "`dash`: \"solid|dot|dash|lgDash|dashDot|lgDashDot|lgDashDotDot|sysDash|sysDot|sysDashDot|sysDashDotDot\"".into(),
                         )
                     })?;
-                    let parsed = wordcraft_doc::line_dash::LineDash::from_ooxml(d);
+                    let parsed = docs_doc::line_dash::LineDash::from_ooxml(d);
                     if d != "solid" && parsed.is_solid() {
                         return Err(CmdError::Params(format!("unknown `dash` preset `{d}`")));
                     }
@@ -348,7 +348,7 @@ pub fn specs() -> Vec<CommandSpec> {
                 None => None,
                 Some(val) => {
                     let c = val.as_str().ok_or_else(|| CmdError::Params("`cap`: \"flat|rnd|sq\"".into()))?;
-                    let parsed = wordcraft_doc::connector::LineCap::from_ooxml(c);
+                    let parsed = docs_doc::connector::LineCap::from_ooxml(c);
                     if c != "flat" && parsed.is_flat() {
                         return Err(CmdError::Params(format!("unknown `cap` style `{c}`")));
                     }
@@ -404,7 +404,7 @@ pub fn specs() -> Vec<CommandSpec> {
             )
             .when(has_any_shape),
         CommandSpec::new("shape.change", "Change Shape", "Shape Format › Insert Shapes", |s, v| {
-            let kind: wordcraft_doc::para::ShapeKind = serde_json::from_value(v.get("kind").cloned().unwrap_or(json!("rectangle"))).map_err(|e| CmdError::Params(e.to_string()))?;
+            let kind: docs_doc::para::ShapeKind = serde_json::from_value(v.get("kind").cloned().unwrap_or(json!("rectangle"))).map_err(|e| CmdError::Params(e.to_string()))?;
             with_obj(s, |o| {
                 if let InlineObject::Shape { kind: k, extra, .. } = o {
                     *k = kind;

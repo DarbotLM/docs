@@ -11,10 +11,10 @@ use craft::ui::menu::Menu;
 use craft::ui::notices::Notice;
 use craft::ui::style::{Span, TypeRole};
 use craft::ui::text::TextField;
+use docs_engine::Selection;
 use egui::Ui;
 use serde::Serialize;
 use serde_json::{Value, json};
-use wordcraft_engine::Selection;
 
 use crate::WordApp;
 
@@ -181,7 +181,7 @@ fn body(app: &mut WordApp, ui: &mut Ui, form: &mut SpellingForm) {
     ];
     Row::new().show(ui, |ui, _| {
         Text::styled(spans.clone()).show(ui);
-        // PLAN: assumed IconSpec::svg("readAloud") from WORDCRAFT_ICONS (rb.A7, ribbon-w13); the icon is registered by name
+        // PLAN: assumed IconSpec::svg("readAloud") from DOCS_ICONS (rb.A7, ribbon-w13); the icon is registered by name
         if IconButton::new(crate::icons::spec("readAloud")).label(tl!("Read Aloud")).show(ui).clicked() {
             ask = Some(Ask::ReadAloud);
         }
@@ -309,9 +309,9 @@ fn body(app: &mut WordApp, ui: &mut Ui, form: &mut SpellingForm) {
 
 #[cfg(test)]
 mod tests {
+    use docs_doc::{Document, Pos, StoryRef};
+    use docs_engine::Session;
     use egui_kittest::kittest::Queryable;
-    use wordcraft_doc::{Document, Pos, StoryRef};
-    use wordcraft_engine::Session;
 
     use super::*;
     use crate::Services;

@@ -43,7 +43,7 @@ pub(crate) fn show(ui: &mut Ui, _cx: &mut BodyCx<'_>, app: &mut WordApp) {
             .action(tl!("Rename Document").to_string())
     } else {
         // No document open (#1129): the app's name alone.
-        Title::new("WordCraft")
+        Title::new("docs")
     };
     // The controls at the end give way in a narrow window (#5886): the step that fits the room the leading controls
     // left in the last pass.
@@ -212,8 +212,7 @@ fn undo_arrow(app: &mut WordApp, ui: &mut Ui, enabled: bool) -> egui::Rect {
 
 /// The menu button (…): common commands to show or hide, More Commands…, and Hide. Returns the button's rect.
 fn qat_menu(app: &mut WordApp, ui: &mut Ui) -> egui::Rect {
-    let out =
-        IconButton::new(IconId::new("wordcraft.more")).label(tl!("Customize Quick Access Toolbar").to_string()).glyphs(GlyphRole::Tool).show(ui);
+    let out = IconButton::new(IconId::new("docs.more")).label(tl!("Customize Quick Access Toolbar").to_string()).glyphs(GlyphRole::Tool).show(ui);
     // No `open` binding: with one the framework leaves the opening to the app, without it the opener opens the menu.
     Menu::new(tl!("Customize Quick Access Toolbar").to_string()).opened_by(&out.response, Trigger::Click).show(ui, |ui, _| {
         MenuItem::heading(tl!("Customize Quick Access Toolbar").to_string()).show(ui);
@@ -239,29 +238,29 @@ fn qat_menu(app: &mut WordApp, ui: &mut Ui) -> egui::Rect {
     out.response.rect
 }
 
-/// Solid accent pill look for the full title bar Discord button (#656, #7311).
-fn discord_pill_look(tokens: &Tokens) -> VariantLook {
+/// Solid accent pill look for the full title bar Project button (#656, #7311).
+fn project_pill_look(tokens: &Tokens) -> VariantLook {
     VariantLook::of(Emphasis::Solid, Tone::Accent, tokens).radius(RadiusStep::Pill)
 }
 
-/// Solid accent look for the compact icon-only Discord button when the title bar narrows (#5886, #7311).
-fn discord_icon_look(tokens: &Tokens) -> VariantLook {
+/// Solid accent look for the compact icon-only Project button when the title bar narrows (#5886, #7311).
+fn project_icon_look(tokens: &Tokens) -> VariantLook {
     VariantLook::of(Emphasis::Solid, Tone::Accent, tokens)
 }
 
-const DISCORD_PILL: CustomVariant = CustomVariant::new::<ButtonStyleKey>("wordcraft.discord-pill", discord_pill_look);
-const DISCORD_ICON: CustomVariant = CustomVariant::new::<IconButtonStyleKey>("wordcraft.discord-icon", discord_icon_look);
+const DISCORD_PILL: CustomVariant = CustomVariant::new::<ButtonStyleKey>("docs.project-pill", project_pill_look);
+const DISCORD_ICON: CustomVariant = CustomVariant::new::<IconButtonStyleKey>("docs.project-icon", project_icon_look);
 
 /// Search, the community button and the account, at the end of the bar; returns the rect they took. In a narrow
-/// window they give way by `step` (#5886, as the old bar's fit): at 1 the Discord button drops its label, at 2 the
+/// window they give way by `step` (#5886, as the old bar's fit): at 1 the Project button drops its label, at 2 the
 /// search shows its magnifier alone as well.
 fn trailing(app: &mut WordApp, ui: &mut Ui, step: usize) -> Option<egui::Rect> {
     let mut rects = vec![super::search::show(app, ui, step >= 2)];
-    if app.ui.show_discord {
-        let tip = TooltipSpec::new(tl!("Join the ArtCraft community on Discord").to_string());
+    if app.ui.show_project {
+        let tip = TooltipSpec::new(tl!("Open the project repository").to_string());
         let clicked = if step >= 1 {
-            let out = IconButton::new(IconId::new("discordPill"))
-                .label(tl!("Discord").to_string())
+            let out = IconButton::new(IconId::new("projectPill"))
+                .label(tl!("Project").to_string())
                 .variant(Variant::Custom(DISCORD_ICON))
                 .glyphs(GlyphRole::Tool)
                 .tooltip(tip)
@@ -270,12 +269,12 @@ fn trailing(app: &mut WordApp, ui: &mut Ui, step: usize) -> Option<egui::Rect> {
             out.response.clicked()
         } else {
             let out =
-                Button::new(tl!("Discord").to_string()).icon(IconId::new("discordPill")).variant(Variant::Custom(DISCORD_PILL)).tooltip(tip).show(ui);
+                Button::new(tl!("Project").to_string()).icon(IconId::new("projectPill")).variant(Variant::Custom(DISCORD_PILL)).tooltip(tip).show(ui);
             rects.push(out.response.rect);
             out.clicked()
         };
         if clicked {
-            let _ = app.run("ui.discord", json!({}));
+            let _ = app.run("ui.project", json!({}));
         }
     }
     let initials: String = app.session.user_initials().chars().take(2).collect();

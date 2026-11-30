@@ -1,9 +1,9 @@
 //! Built-in sample documents and templates (original text, generated in code).
 
+use docs_doc::para::InlineObject;
+use docs_doc::props::{Align, Border, BorderStyle, Borders, CharProps, NumRef, Rgb, TabAlign, TabLeader, TabStop, TextColor};
+use docs_doc::{Block, Document, ListKind, Paragraph, PartKind, Table, para_block};
 use std::sync::Arc;
-use wordcraft_doc::para::InlineObject;
-use wordcraft_doc::props::{Align, Border, BorderStyle, Borders, CharProps, NumRef, Rgb, TabAlign, TabLeader, TabStop, TextColor};
-use wordcraft_doc::{Block, Document, ListKind, Paragraph, PartKind, Table, para_block};
 
 fn para(text: &str) -> Paragraph {
     Paragraph::with_text(text, CharProps::default())
@@ -31,7 +31,7 @@ fn italic() -> CharProps {
 pub fn sample_document() -> Document {
     let mut d = Document::new();
     d.core.title = "The Open Studio Handbook".into();
-    d.core.creator = "WordCraft".into();
+    d.core.creator = "docs".into();
     let mut b: Vec<Block> = Vec::new();
     b.push(Block::Para(styled("The Open Studio Handbook", "Title")));
     b.push(Block::Para(styled("How a small community of makers shares space, tools and time", "Subtitle")));
@@ -112,10 +112,10 @@ pub fn sample_document() -> Document {
     let mut h = para("Questions go to the front desk, or to the notice board by the sink. ");
     add(
         &mut h,
-        "Visit the community board",
-        CharProps { style: Some("Hyperlink".into()), link: Some("https://getartcraft.com/".into()), ..Default::default() },
+        "Visit the project repository",
+        CharProps { style: Some("Hyperlink".into()), link: Some("https://github.com/DarbotLM/docs".into()), ..Default::default() },
     );
-    add(&mut h, " for events.", CharProps::default());
+    add(&mut h, " for project information.", CharProps::default());
     b.push(Block::Para(h));
     d.body = b.into_iter().map(std::sync::Arc::new).collect();
     // Footer: centred page number.
@@ -217,7 +217,7 @@ mod tests {
         assert_eq!(sample_document().word_count(), 361);
         for d in [sample_document(), letter(), resume(), report()] {
             assert!(d.word_count() > 5);
-            let l = wordcraft_layout::layout(&d, &mut wordcraft_layout::LayoutCache::new(), &Default::default());
+            let l = docs_layout::layout(&d, &mut docs_layout::LayoutCache::new(), &Default::default());
             assert!(!l.pages.is_empty());
         }
     }

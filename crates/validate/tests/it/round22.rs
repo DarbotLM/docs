@@ -2,8 +2,8 @@
 //! a zip-crate builder for ordinary packages, and a hand-written STORED raw builder for
 //! directory-selection decoys. Public `validate_bytes` only.
 
+use docs_validate::{Report, Verdict, validate_bytes};
 use std::io::{Cursor, Write};
-use wordcraft_validate::{Report, Verdict, validate_bytes};
 use zip::CompressionMethod;
 use zip::write::SimpleFileOptions;
 

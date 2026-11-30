@@ -15,8 +15,8 @@
 use std::cell::RefCell;
 use std::sync::Arc;
 
+use docs_doc::{Document, Path, Pos, StoryRef};
 use serde_json::{Value, json};
-use wordcraft_doc::{Document, Path, Pos, StoryRef};
 
 use crate::doc_state::Selection;
 use crate::{CmdError, CmdResult, CommandSpec, Session, p};
@@ -220,7 +220,7 @@ fn enter(s: &mut Session) -> Result<(), CmdError> {
             (text, false, lines)
         }
         None => {
-            let text = wordcraft_formats::markdown::export(&s.doc);
+            let text = docs_formats::markdown::export(&s.doc);
             if text.len() > MAX_SOURCE_BYTES {
                 return Err(CmdError::Failed(too_long()));
             }
@@ -314,7 +314,7 @@ pub fn apply(s: &mut Session) {
 /// `text` as a document and block lines, with what isn't in Markdown from `current`: its page, settings,
 /// properties and language, as opening the file gave it.
 fn parse_with_lines(current: &Document, text: &str) -> (Document, Vec<usize>) {
-    let (mut doc, lines) = wordcraft_formats::markdown::import_on_with_lines(text, &current.last_section);
+    let (mut doc, lines) = docs_formats::markdown::import_on_with_lines(text, &current.last_section);
     doc.ensure_nonempty();
     doc.settings = current.settings.clone();
     doc.core = current.core.clone();
@@ -393,15 +393,15 @@ pub(crate) fn before_command(s: &mut Session, id: &str, mutates: bool) -> Result
 #[cfg(test)]
 mod tests {
     use super::*;
+    use docs_layout::ViewMode;
     use std::path::PathBuf;
-    use wordcraft_layout::ViewMode;
 
     const SAMPLE: &str = "# Title\n\nFirst paragraph.\n\n## Second\n\n- one\n- two\n\nLast **bold** paragraph.\n";
 
     /// Creates a test session with a Markdown document and a dummy path.
     fn session(md: &str) -> Session {
         let mut s = Session::new(crate::io::open_bytes("a.md", md.as_bytes()).unwrap());
-        s.path = Some(PathBuf::from("/tmp/wordcraft-md-source-test.md"));
+        s.path = Some(PathBuf::from("/tmp/docs-md-source-test.md"));
         s.dirty = false;
         s
     }
@@ -455,7 +455,7 @@ mod tests {
     fn unique_temp_dir(tag: &str) -> PathBuf {
         let n = TEST_DIR_COUNTER.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
         let nanos = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_nanos());
-        std::env::temp_dir().join(format!("wordcraft-md-{tag}-{}-{n}-{nanos}", std::process::id()))
+        std::env::temp_dir().join(format!("docs-md-{tag}-{}-{n}-{nanos}", std::process::id()))
     }
 
     /// Verifies saving within source view writes text to disk while keeping view open and preserving undo.

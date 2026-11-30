@@ -8,11 +8,11 @@ use craft::ui::primitives::Span;
 use craft::ui::runtime::focus::{self, FocusTarget};
 use craft::ui::tabs::{Tab, TabKind, TabStrip};
 use craft::ui::text::TextField;
+use docs_doc::numbering::{Counters, LevelSuffix};
+use docs_doc::section::NumFormat;
+use docs_doc::{Document, Path, Pos, StoryRef};
 use egui::Ui;
 use serde_json::json;
-use wordcraft_doc::numbering::{Counters, LevelSuffix};
-use wordcraft_doc::section::NumFormat;
-use wordcraft_doc::{Document, Path, Pos, StoryRef};
 
 use super::WordApp;
 

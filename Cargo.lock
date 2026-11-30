@@ -2770,6 +2770,346 @@ dependencies = [
 ]
 
 [[package]]
+name = "docs"
+version = "0.18.1"
+dependencies = [
+ "craft",
+ "craft-nightly",
+ "craft-proof",
+ "docs-control-key",
+ "docs-doc",
+ "docs-engine",
+ "docs-fonts",
+ "docs-geom",
+ "docs-ui-egui",
+ "eframe",
+ "egui",
+ "log",
+ "rfd",
+ "serde_json",
+ "tempfile",
+ "thiserror 2.0.21",
+ "winit",
+ "winresource",
+ "winsafe",
+ "x11-dl",
+ "xkbcommon-dl",
+]
+
+[[package]]
+name = "docs-cli"
+version = "0.18.1"
+dependencies = [
+ "craft-zip",
+ "docs-doc",
+ "docs-engine",
+ "docs-fonts",
+ "docs-geom",
+ "docs-mcp",
+ "docs-render",
+ "docs-validate",
+ "docs-zotero",
+ "image",
+ "serde_json",
+ "sys-locale",
+]
+
+[[package]]
+name = "docs-control-key"
+version = "0.18.1"
+
+[[package]]
+name = "docs-doc"
+version = "0.18.1"
+dependencies = [
+ "base64 0.23.1",
+ "craft-codepage",
+ "craft-zip",
+ "docs-geom",
+ "log",
+ "proptest",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+ "unicode-segmentation",
+]
+
+[[package]]
+name = "docs-docbin"
+version = "0.18.1"
+dependencies = [
+ "cfb",
+ "craft-doc-binary",
+ "craft-wordmodel",
+ "docs-doc",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "docs-docx"
+version = "0.18.1"
+dependencies = [
+ "base64 0.23.1",
+ "cfb",
+ "craft-docx",
+ "craft-wordmodel",
+ "craft-xml",
+ "craft-zip",
+ "docs-doc",
+ "docs-geom",
+ "image",
+ "log",
+ "proptest",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "docs-engine"
+version = "0.18.1"
+dependencies = [
+ "cfb",
+ "chrono",
+ "craft-codepage",
+ "craft-font-catalog",
+ "craft-font-store",
+ "craft-keymap",
+ "craft-mime",
+ "craft-proof",
+ "craft-ssip",
+ "craft-zip",
+ "docs-doc",
+ "docs-docbin",
+ "docs-docx",
+ "docs-fonts",
+ "docs-formats",
+ "docs-geom",
+ "docs-layout",
+ "docs-pdf",
+ "docs-render",
+ "encoding_rs",
+ "getrandom 0.3.4",
+ "image",
+ "js-sys",
+ "libc",
+ "log",
+ "regex",
+ "regex-automata",
+ "rustix 1.1.6",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+ "zeroize",
+]
+
+[[package]]
+name = "docs-fonts"
+version = "0.18.1"
+dependencies = [
+ "brotli-decompressor 5.0.3",
+ "harfrust 0.13.3",
+ "kurbo",
+ "log",
+ "serde_json",
+ "skrifa 0.47.0",
+ "unicode-bidi",
+ "unicode-script",
+ "wuff",
+]
+
+[[package]]
+name = "docs-formats"
+version = "0.18.1"
+dependencies = [
+ "chardetng",
+ "chrono",
+ "craft-flow",
+ "craft-html",
+ "craft-image-codecs",
+ "craft-latex",
+ "craft-markdown",
+ "craft-math",
+ "craft-metafile",
+ "craft-mime",
+ "craft-odf",
+ "craft-ods",
+ "craft-rtf",
+ "craft-sheet",
+ "craft-wordmodel",
+ "craft-xls",
+ "craft-xlsx",
+ "craft-zip",
+ "docs-doc",
+ "docs-docx",
+ "docs-geom",
+ "encoding_rs",
+ "log",
+ "proptest",
+]
+
+[[package]]
+name = "docs-geom"
+version = "0.18.1"
+dependencies = [
+ "craft-image-codecs",
+ "craft-tiff",
+ "image",
+ "serde",
+]
+
+[[package]]
+name = "docs-layout"
+version = "0.18.1"
+dependencies = [
+ "craft-metafile",
+ "craft-proof",
+ "docs-doc",
+ "docs-fonts",
+ "docs-geom",
+ "image",
+ "js-sys",
+ "kurbo",
+ "log",
+ "serde",
+ "serde_json",
+ "unicode-bidi",
+ "unicode-linebreak",
+ "unicode-segmentation",
+]
+
+[[package]]
+name = "docs-mcp"
+version = "0.18.1"
+dependencies = [
+ "craft",
+ "craft-mcp-server",
+ "docs-control-key",
+ "docs-doc",
+ "docs-engine",
+ "docs-render",
+ "log",
+ "serde_json",
+]
+
+[[package]]
+name = "docs-pdf"
+version = "0.18.1"
+dependencies = [
+ "chrono",
+ "craft-metafile",
+ "craft-pdf",
+ "docs-doc",
+ "docs-fonts",
+ "docs-geom",
+ "docs-layout",
+ "hayro-cmap",
+ "hayro-interpret",
+ "hayro-syntax",
+ "image",
+ "js-sys",
+ "kurbo",
+ "log",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "docs-render"
+version = "0.18.1"
+dependencies = [
+ "craft-metafile",
+ "docs-doc",
+ "docs-fonts",
+ "docs-geom",
+ "docs-layout",
+ "image",
+ "log",
+ "vello_cpu",
+]
+
+[[package]]
+name = "docs-ui-egui"
+version = "0.18.1"
+dependencies = [
+ "cfb",
+ "chrono",
+ "craft",
+ "craft-fonts-build",
+ "craft-ui-test-kit",
+ "craft-zip",
+ "docs-doc",
+ "docs-engine",
+ "docs-fonts",
+ "docs-geom",
+ "docs-layout",
+ "docs-render",
+ "docs-zotero",
+ "eframe",
+ "egui",
+ "egui_extras",
+ "egui_kittest",
+ "image",
+ "js-sys",
+ "log",
+ "serde",
+ "serde_json",
+ "sys-locale",
+ "toml",
+ "toml_edit",
+ "web-time",
+ "zbus",
+]
+
+[[package]]
+name = "docs-validate"
+version = "0.18.1"
+dependencies = [
+ "craft-image-codecs",
+ "craft-tiff",
+ "craft-xml",
+ "png 0.18.1",
+ "quick-xml 0.41.0",
+ "rayon",
+ "serde",
+ "serde_json",
+ "zip 3.0.0",
+]
+
+[[package]]
+name = "docs-web"
+version = "0.18.1"
+dependencies = [
+ "craft",
+ "docs-doc",
+ "docs-engine",
+ "docs-fonts",
+ "docs-ui-egui",
+ "eframe",
+ "egui",
+ "js-sys",
+ "log",
+ "serde_json",
+ "wasm-bindgen",
+ "wasm-bindgen-futures",
+ "web-sys",
+ "web-time",
+]
+
+[[package]]
+name = "docs-zotero"
+version = "0.18.1"
+dependencies = [
+ "docs-doc",
+ "docs-docx",
+ "docs-engine",
+ "docs-formats",
+ "log",
+ "proptest",
+ "serde_json",
+ "thiserror 2.0.21",
+]
+
+[[package]]
 name = "document-features"
 version = "0.2.12"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -9099,346 +9439,6 @@ dependencies = [
  "wayland-client",
  "wayland-protocols",
  "wayland-protocols-wlr",
-]
-
-[[package]]
-name = "wordcraft"
-version = "0.18.1"
-dependencies = [
- "craft",
- "craft-nightly",
- "craft-proof",
- "eframe",
- "egui",
- "log",
- "rfd",
- "serde_json",
- "tempfile",
- "thiserror 2.0.21",
- "winit",
- "winresource",
- "winsafe",
- "wordcraft-control-key",
- "wordcraft-doc",
- "wordcraft-engine",
- "wordcraft-fonts",
- "wordcraft-geom",
- "wordcraft-ui-egui",
- "x11-dl",
- "xkbcommon-dl",
-]
-
-[[package]]
-name = "wordcraft-cli"
-version = "0.18.1"
-dependencies = [
- "craft-zip",
- "image",
- "serde_json",
- "sys-locale",
- "wordcraft-doc",
- "wordcraft-engine",
- "wordcraft-fonts",
- "wordcraft-geom",
- "wordcraft-mcp",
- "wordcraft-render",
- "wordcraft-validate",
- "wordcraft-zotero",
-]
-
-[[package]]
-name = "wordcraft-control-key"
-version = "0.18.1"
-
-[[package]]
-name = "wordcraft-doc"
-version = "0.18.1"
-dependencies = [
- "base64 0.23.1",
- "craft-codepage",
- "craft-zip",
- "log",
- "proptest",
- "serde",
- "serde_json",
- "thiserror 2.0.21",
- "unicode-segmentation",
- "wordcraft-geom",
-]
-
-[[package]]
-name = "wordcraft-docbin"
-version = "0.18.1"
-dependencies = [
- "cfb",
- "craft-doc-binary",
- "craft-wordmodel",
- "serde",
- "serde_json",
- "wordcraft-doc",
-]
-
-[[package]]
-name = "wordcraft-docx"
-version = "0.18.1"
-dependencies = [
- "base64 0.23.1",
- "cfb",
- "craft-docx",
- "craft-wordmodel",
- "craft-xml",
- "craft-zip",
- "image",
- "log",
- "proptest",
- "serde",
- "serde_json",
- "wordcraft-doc",
- "wordcraft-geom",
-]
-
-[[package]]
-name = "wordcraft-engine"
-version = "0.18.1"
-dependencies = [
- "cfb",
- "chrono",
- "craft-codepage",
- "craft-font-catalog",
- "craft-font-store",
- "craft-keymap",
- "craft-mime",
- "craft-proof",
- "craft-ssip",
- "craft-zip",
- "encoding_rs",
- "getrandom 0.3.4",
- "image",
- "js-sys",
- "libc",
- "log",
- "regex",
- "regex-automata",
- "rustix 1.1.6",
- "serde",
- "serde_json",
- "thiserror 2.0.21",
- "wordcraft-doc",
- "wordcraft-docbin",
- "wordcraft-docx",
- "wordcraft-fonts",
- "wordcraft-formats",
- "wordcraft-geom",
- "wordcraft-layout",
- "wordcraft-pdf",
- "wordcraft-render",
- "zeroize",
-]
-
-[[package]]
-name = "wordcraft-fonts"
-version = "0.18.1"
-dependencies = [
- "brotli-decompressor 5.0.3",
- "harfrust 0.13.3",
- "kurbo",
- "log",
- "serde_json",
- "skrifa 0.47.0",
- "unicode-bidi",
- "unicode-script",
- "wuff",
-]
-
-[[package]]
-name = "wordcraft-formats"
-version = "0.18.1"
-dependencies = [
- "chardetng",
- "chrono",
- "craft-flow",
- "craft-html",
- "craft-image-codecs",
- "craft-latex",
- "craft-markdown",
- "craft-math",
- "craft-metafile",
- "craft-mime",
- "craft-odf",
- "craft-ods",
- "craft-rtf",
- "craft-sheet",
- "craft-wordmodel",
- "craft-xls",
- "craft-xlsx",
- "craft-zip",
- "encoding_rs",
- "log",
- "proptest",
- "wordcraft-doc",
- "wordcraft-docx",
- "wordcraft-geom",
-]
-
-[[package]]
-name = "wordcraft-geom"
-version = "0.18.1"
-dependencies = [
- "craft-image-codecs",
- "craft-tiff",
- "image",
- "serde",
-]
-
-[[package]]
-name = "wordcraft-layout"
-version = "0.18.1"
-dependencies = [
- "craft-metafile",
- "craft-proof",
- "image",
- "js-sys",
- "kurbo",
- "log",
- "serde",
- "serde_json",
- "unicode-bidi",
- "unicode-linebreak",
- "unicode-segmentation",
- "wordcraft-doc",
- "wordcraft-fonts",
- "wordcraft-geom",
-]
-
-[[package]]
-name = "wordcraft-mcp"
-version = "0.18.1"
-dependencies = [
- "craft",
- "craft-mcp-server",
- "log",
- "serde_json",
- "wordcraft-control-key",
- "wordcraft-doc",
- "wordcraft-engine",
- "wordcraft-render",
-]
-
-[[package]]
-name = "wordcraft-pdf"
-version = "0.18.1"
-dependencies = [
- "chrono",
- "craft-metafile",
- "craft-pdf",
- "hayro-cmap",
- "hayro-interpret",
- "hayro-syntax",
- "image",
- "js-sys",
- "kurbo",
- "log",
- "thiserror 2.0.21",
- "wordcraft-doc",
- "wordcraft-fonts",
- "wordcraft-geom",
- "wordcraft-layout",
-]
-
-[[package]]
-name = "wordcraft-render"
-version = "0.18.1"
-dependencies = [
- "craft-metafile",
- "image",
- "log",
- "vello_cpu",
- "wordcraft-doc",
- "wordcraft-fonts",
- "wordcraft-geom",
- "wordcraft-layout",
-]
-
-[[package]]
-name = "wordcraft-ui-egui"
-version = "0.18.1"
-dependencies = [
- "cfb",
- "chrono",
- "craft",
- "craft-fonts-build",
- "craft-ui-test-kit",
- "craft-zip",
- "eframe",
- "egui",
- "egui_extras",
- "egui_kittest",
- "image",
- "js-sys",
- "log",
- "serde",
- "serde_json",
- "sys-locale",
- "toml",
- "toml_edit",
- "web-time",
- "wordcraft-doc",
- "wordcraft-engine",
- "wordcraft-fonts",
- "wordcraft-geom",
- "wordcraft-layout",
- "wordcraft-render",
- "wordcraft-zotero",
- "zbus",
-]
-
-[[package]]
-name = "wordcraft-validate"
-version = "0.18.1"
-dependencies = [
- "craft-image-codecs",
- "craft-tiff",
- "craft-xml",
- "png 0.18.1",
- "quick-xml 0.41.0",
- "rayon",
- "serde",
- "serde_json",
- "zip 3.0.0",
-]
-
-[[package]]
-name = "wordcraft-web"
-version = "0.18.1"
-dependencies = [
- "craft",
- "eframe",
- "egui",
- "js-sys",
- "log",
- "serde_json",
- "wasm-bindgen",
- "wasm-bindgen-futures",
- "web-sys",
- "web-time",
- "wordcraft-doc",
- "wordcraft-engine",
- "wordcraft-fonts",
- "wordcraft-ui-egui",
-]
-
-[[package]]
-name = "wordcraft-zotero"
-version = "0.18.1"
-dependencies = [
- "log",
- "proptest",
- "serde_json",
- "thiserror 2.0.21",
- "wordcraft-doc",
- "wordcraft-docx",
- "wordcraft-engine",
- "wordcraft-formats",
 ]
 
 [[package]]

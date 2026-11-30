@@ -14,9 +14,9 @@ use craft::ui::display::{Divider, Text};
 use craft::ui::layout_components::Row;
 use craft::ui::menu::{Menu, MenuItem};
 use craft::ui::value_drag::{Slider, SliderScale};
+use docs_doc::{PartKind, StoryRef};
 use egui::Ui;
 use serde_json::json;
-use wordcraft_doc::{PartKind, StoryRef};
 
 use super::{dictionary_problem, status_count_text};
 use crate::WordApp;
@@ -229,8 +229,8 @@ fn controls(app: &mut WordApp, ui: &mut Ui, fit: usize) -> Option<egui::Rect> {
             let (mode, read) = (app.session.view.mode, app.session.view.read_mode);
             for (id, icon, name, on) in [
                 ("view.readMode", "readMode", tl!("Read Mode"), read),
-                ("view.printLayout", "printLayout", tl!("Print Layout"), mode == wordcraft_layout::ViewMode::Print && !read),
-                ("view.webLayout", "webLayout", tl!("Web Layout"), mode == wordcraft_layout::ViewMode::Web),
+                ("view.printLayout", "printLayout", tl!("Print Layout"), mode == docs_layout::ViewMode::Print && !read),
+                ("view.webLayout", "webLayout", tl!("Web Layout"), mode == docs_layout::ViewMode::Web),
             ] {
                 // No command carries a checked state, so the view is given at the button (S-L415).
                 let out = ToggleButton::new(name.to_string(), Bind::given(on))
@@ -255,7 +255,7 @@ fn controls(app: &mut WordApp, ui: &mut Ui, fit: usize) -> Option<egui::Rect> {
             }
         };
         let _ = Row::new().show(ui, |ui, _| {
-            let out = IconButton::new(IconId::new("wordcraft.minus"))
+            let out = IconButton::new(IconId::new("docs.minus"))
                 .label(tl!("Zoom Out").to_string())
                 .tooltip(TooltipSpec::new(tl!("Zoom Out").to_string()))
                 .show(ui);
@@ -280,7 +280,7 @@ fn controls(app: &mut WordApp, ui: &mut Ui, fit: usize) -> Option<egui::Rect> {
                     let _ = app.run(command, json!({"value": (*v * 100.0).round()}));
                 }
             }
-            let out = IconButton::new(IconId::new("wordcraft.plus"))
+            let out = IconButton::new(IconId::new("docs.plus"))
                 .label(tl!("Zoom In").to_string())
                 .tooltip(TooltipSpec::new(tl!("Zoom In").to_string()))
                 .show(ui);

@@ -1,0 +1,30 @@
+[package]
+name = "docs-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+description = "docs command line: convert, inspect, render, run commands, MCP server"
+
+[[bin]]
+name = "docs-cli"
+path = "src/main.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+docs-doc = { workspace = true }
+docs-engine = { workspace = true }
+docs-render = { workspace = true }
+docs-mcp = { workspace = true }
+docs-zotero = { workspace = true }
+docs-validate = { workspace = true }
+serde_json = { workspace = true }
+sys-locale = "0.3"
+
+[dev-dependencies]
+docs-fonts = { workspace = true }
+docs-geom = { workspace = true, features = ["image"] }
+image = { workspace = true }
+craft-zip = { workspace = true }

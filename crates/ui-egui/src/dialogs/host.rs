@@ -13,11 +13,11 @@ use craft::ui::form::Field;
 use craft::ui::patterns::form_dialogs::{AboutTab, FormButtons, FormCx, FormDialog, HostedAbout};
 use craft::ui::runtime::env::Label;
 use craft::ui::sections::FooterButton;
+use docs_doc::props::Rgb;
 use egui::{Context, Ui};
 use serde::Serialize;
 use serde::de::DeserializeOwned;
 use serde_json::Value;
-use wordcraft_doc::props::Rgb;
 
 use super::dialogs_insert::symbol::{SymbolDialog, SymbolPick, SymbolRequest};
 use super::font::{FontForm, FontRequest};
@@ -741,10 +741,10 @@ pub(crate) mod testing {
 mod tests {
     use craft::ui::contract::Show as _;
     use craft::ui::sections::DialogRole;
+    use docs_engine::Session;
     use egui_kittest::kittest::Queryable;
     use serde::Deserialize;
     use serde_json::json;
-    use wordcraft_engine::Session;
 
     use super::*;
 
@@ -779,13 +779,13 @@ mod tests {
     /// An extra footer button runs its commands, and it answers no parent.
     #[test]
     fn a_closing_extra_button_runs_its_commands() {
-        let app = WordApp::new(Session::new(wordcraft_doc::Document::new()), crate::Services::default());
+        let app = WordApp::new(Session::new(docs_doc::Document::new()), crate::Services::default());
         let mut h = testing::harness(app);
         open_form(h.state_mut(), None, Closing::default());
         h.run_steps(4);
         h.get_by_label("Remove").click();
         h.run_steps(4);
-        let text = h.state().session.doc.plain_text(wordcraft_doc::StoryRef::Body);
+        let text = h.state().session.doc.plain_text(docs_doc::StoryRef::Body);
         assert!(text.contains("gone"), "the button's command ran: {text:?}");
         // The framework's form dialog keeps the dialog open on every extra button (`FormDialog::extra_buttons`):
         // only OK or Cancel closes it.
