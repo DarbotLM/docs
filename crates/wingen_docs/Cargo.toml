@@ -1,9 +1,9 @@
 [package]
-name = "docs-wingen"
+name = "wingen_docs"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-description = "wingen.docs repository discovery and portable documentation publishing"
+description = "wingen_docs repository discovery and portable documentation publishing"
 
 [lints]
 workspace = true

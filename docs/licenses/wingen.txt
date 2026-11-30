@@ -1,4 +1,4 @@
-wingen.docs added dependencies: upstream license notices, unmodified.
+wingen_docs added dependencies: upstream license notices, unmodified.
 
 ammonia 4.2.5
 Source: https://static.crates.io/crates/ammonia/ammonia-4.2.5.crate

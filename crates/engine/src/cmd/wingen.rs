@@ -19,7 +19,7 @@ fn native(_: &Session) -> Option<&'static str> {
 }
 
 struct Policy;
-impl docs_wingen::Access for Policy {
+impl wingen_docs::Access for Policy {
     fn read(&self, path: &Path) -> Result<(), String> {
         crate::file_access::check_read(path.to_str().ok_or("repository paths must be UTF-8")?)
     }
@@ -29,7 +29,7 @@ impl docs_wingen::Access for Policy {
 }
 
 fn capabilities(_: &mut Session, _: &Value) -> CmdResult {
-    Ok(json!({"engine": "wingen.docs", "capabilities": docs_wingen::capabilities()}))
+    Ok(json!({"engine": "wingen_docs", "capabilities": wingen_docs::capabilities()}))
 }
 
 fn required<'a>(v: &'a Value, key: &str) -> Result<&'a str, CmdError> {
@@ -37,7 +37,7 @@ fn required<'a>(v: &'a Value, key: &str) -> Result<&'a str, CmdError> {
 }
 
 fn discover(_: &mut Session, v: &Value) -> CmdResult {
-    let report = docs_wingen::discover(Path::new(required(v, "root")?), &Policy).map_err(CmdError::Failed)?;
+    let report = wingen_docs::discover(Path::new(required(v, "root")?), &Policy).map_err(CmdError::Failed)?;
     serde_json::to_value(report).map_err(|e| CmdError::Failed(e.to_string()))
 }
 
@@ -45,14 +45,14 @@ fn build(_: &mut Session, v: &Value) -> CmdResult {
     let root = Path::new(required(v, "root")?);
     let output = Path::new(required(v, "output")?);
     crate::file_access::check_write(required(v, "output")?).map_err(CmdError::Failed)?;
-    let options: docs_wingen::BuildOptions =
+    let options: wingen_docs::BuildOptions =
         serde_json::from_value(v.get("options").cloned().unwrap_or(json!({}))).map_err(|e| CmdError::Params(e.to_string()))?;
     let format = serde_json::from_value(v.get("format").cloned().unwrap_or(json!("wiki"))).map_err(|e| CmdError::Params(e.to_string()))?;
-    let project = docs_wingen::load(root, &options, &Policy).map_err(CmdError::Failed)?;
-    let report = docs_wingen::build(&project, format, options.strict, &Policy).map_err(CmdError::Failed)?;
-    docs_wingen::write(&report, output, &Policy).map_err(CmdError::Failed)?;
+    let project = wingen_docs::load(root, &options, &Policy).map_err(CmdError::Failed)?;
+    let report = wingen_docs::build(&project, format, options.strict, &Policy).map_err(CmdError::Failed)?;
+    wingen_docs::write(&report, output, &Policy).map_err(CmdError::Failed)?;
     let files: Vec<_> =
-        if format == docs_wingen::Output::Site { report.files.iter().map(|name| output.join(name)).collect() } else { vec![output.to_path_buf()] };
+        if format == wingen_docs::Output::Site { report.files.iter().map(|name| output.join(name)).collect() } else { vec![output.to_path_buf()] };
     let mut value = serde_json::to_value(report).map_err(|e| CmdError::Failed(e.to_string()))?;
     value["destination"] = json!(output);
     value["files"] = json!(files);
@@ -65,7 +65,7 @@ mod tests {
 
     #[test]
     fn publishing_commands_obey_both_automation_roots() {
-        let base = std::env::temp_dir().join(format!("docs-wingen-policy-{}", std::process::id()));
+        let base = std::env::temp_dir().join(format!("wingen_docs-policy-{}", std::process::id()));
         let input = base.join("input");
         let output = base.join("output");
         std::fs::create_dir_all(&input).unwrap();

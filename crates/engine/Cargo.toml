@@ -28,7 +28,7 @@ docs-docx = { workspace = true }
 docs-docbin = { workspace = true }
 docs-pdf = { workspace = true }
 docs-formats = { workspace = true }
-docs-wingen = { workspace = true }
+wingen_docs = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 thiserror = { workspace = true }

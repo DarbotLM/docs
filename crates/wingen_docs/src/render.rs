@@ -380,7 +380,7 @@ fn shell(project: &Project, content: &str, output: Output, diagnostics: &[Diagno
         )
     };
     format!(
-        r##"<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>{}</title><style>{STYLE}</style></head><body class="{}"><a class="skip" href="#main">Skip to content</a><nav aria-label="Documentation"><h1>{}</h1><p class="hint">Portable documentation · wingen.docs<br>Use your browser's Find to search.</p><ul>{nav}</ul></nav><main id="main">{notices}{content}</main></body></html>"##,
+        r##"<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>{}</title><style>{STYLE}</style></head><body class="{}"><a class="skip" href="#main">Skip to content</a><nav aria-label="Documentation"><h1>{}</h1><p class="hint">Portable documentation · wingen_docs<br>Use your browser's Find to search.</p><ul>{nav}</ul></nav><main id="main">{notices}{content}</main></body></html>"##,
         escape(&project.title),
         if output == Output::Deck { "deck" } else { "wiki" },
         escape(&project.title)

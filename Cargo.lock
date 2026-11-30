@@ -2911,7 +2911,6 @@ dependencies = [
  "docs-layout",
  "docs-pdf",
  "docs-render",
- "docs-wingen",
  "encoding_rs",
  "getrandom 0.3.4",
  "image",
@@ -2924,6 +2923,7 @@ dependencies = [
  "serde",
  "serde_json",
  "thiserror 2.0.21",
+ "wingen_docs",
  "zeroize",
 ]
 
@@ -3117,19 +3117,6 @@ dependencies = [
  "wasm-bindgen-futures",
  "web-sys",
  "web-time",
-]
-
-[[package]]
-name = "docs-wingen"
-version = "0.18.1"
-dependencies = [
- "ammonia",
- "base64 0.23.1",
- "percent-encoding",
- "pulldown-cmark",
- "serde",
- "serde_json",
- "serde_yaml_ng",
 ]
 
 [[package]]
@@ -9489,6 +9476,19 @@ name = "windows_x86_64_msvc"
 version = "0.52.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "589f6da84c646204747d1270a2a5661ea66ed1cced2631d546fdfb155959f9ec"
+
+[[package]]
+name = "wingen_docs"
+version = "0.18.1"
+dependencies = [
+ "ammonia",
+ "base64 0.23.1",
+ "percent-encoding",
+ "pulldown-cmark",
+ "serde",
+ "serde_json",
+ "serde_yaml_ng",
+]
 
 [[package]]
 name = "winit"

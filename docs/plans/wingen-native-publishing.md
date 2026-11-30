@@ -14,14 +14,14 @@ partial-conversion diagnostics and capability reporting. See [the contract](../w
 Windows, Rust/Cargo 1.100.0:
 
 - `cargo fmt --all --check` passed.
-- `cargo clippy -p docs-wingen -p docs-engine -p docs-cli --all-targets --locked -- -D warnings` passed.
-- `cargo test -p docs-wingen --locked`: nine behavior tests passed.
+- `cargo clippy -p wingen_docs -p docs-engine -p docs-cli --all-targets --locked -- -D warnings` passed.
+- `cargo test -p wingen_docs --locked`: nine behavior tests passed.
 - `cargo test -p docs-cli --locked`: unit, document and process-integration suites passed;
   includes publication exit codes, strict refusal and existing-output preservation.
 - `cargo test -p docs-engine --lib publishing_commands_obey_both_automation_roots --locked`
   passed through the real registry with separate input/output roots.
 - `cargo xtask layers`: 20 crates, no violations.
-- `cargo xtask wasm`: all 16 checked library crates passed, including `docs-wingen`.
+- `cargo xtask wasm`: all 16 checked library crates passed, including `wingen_docs`.
 - `cargo xtask assets`: all 404 tracked assets attributed.
 - Three-page original fixture: strict wiki, site and HTML deck all built with one embedded SVG.
   Headless Edge checked every wiki fragment and 23 site links, loaded the embedded image,
