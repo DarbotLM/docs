@@ -26,6 +26,7 @@ pub fn discover(path: &Path, access: &dyn Access) -> Result<Discovery> {
             markdown_files += 1;
         }
         let engine = match name {
+            "wingen.json" => Engine::Wingen,
             "docs.json" | "mint.json" => {
                 let content = crate::text(&file, &root, access)?;
                 let value: serde_json::Value = serde_json::from_str(&content).unwrap_or_default();

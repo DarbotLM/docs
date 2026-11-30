@@ -1,0 +1,65 @@
+{
+  "$defs": {
+    "Version": {
+      "enum": [
+        "1"
+      ],
+      "type": "string"
+    },
+    "WebDocs": {
+      "additionalProperties": false,
+      "properties": {
+        "base_path": {
+          "default": "/",
+          "type": "string"
+        },
+        "default_locale": {
+          "default": null,
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "default_version": {
+          "default": null,
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "locales": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "versions": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    }
+  },
+  "$id": "urn:wingen:schema:wingen_webdocs:1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "$ref": "#/$defs/Version"
+    },
+    "spec": {
+      "$ref": "#/$defs/WebDocs"
+    }
+  },
+  "required": [
+    "schema_version",
+    "spec"
+  ],
+  "title": "wingen_webdocs",
+  "type": "object"
+}

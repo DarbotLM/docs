@@ -1,0 +1,115 @@
+{
+  "$defs": {
+    "Collection": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "path_prefix": {
+          "type": "string"
+        },
+        "permalink": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "taxonomy": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "name",
+        "path_prefix"
+      ],
+      "type": "object"
+    },
+    "Defaults": {
+      "additionalProperties": false,
+      "properties": {
+        "path_prefix": {
+          "type": "string"
+        },
+        "values": {
+          "additionalProperties": true,
+          "type": "object"
+        }
+      },
+      "required": [
+        "path_prefix",
+        "values"
+      ],
+      "type": "object"
+    },
+    "Templates": {
+      "additionalProperties": false,
+      "properties": {
+        "collections": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Collection"
+          },
+          "type": "array"
+        },
+        "defaults": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Defaults"
+          },
+          "type": "array"
+        },
+        "includes_dir": {
+          "default": null,
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "layouts": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {},
+          "description": "Content-relative template files. A layout must contain {{ content }}.",
+          "type": "object"
+        },
+        "variables": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {},
+          "type": "object"
+        }
+      },
+      "type": "object"
+    },
+    "Version": {
+      "enum": [
+        "1"
+      ],
+      "type": "string"
+    }
+  },
+  "$id": "urn:wingen:schema:wingen_templates:1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "$ref": "#/$defs/Version"
+    },
+    "spec": {
+      "$ref": "#/$defs/Templates"
+    }
+  },
+  "required": [
+    "schema_version",
+    "spec"
+  ],
+  "title": "wingen_templates",
+  "type": "object"
+}

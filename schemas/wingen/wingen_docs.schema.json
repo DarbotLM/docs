@@ -1,0 +1,511 @@
+{
+  "$defs": {
+    "AgentAction": {
+      "enum": [
+        "inspect",
+        "validate",
+        "build",
+        "index",
+        "propose_edit"
+      ],
+      "type": "string"
+    },
+    "Collection": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "path_prefix": {
+          "type": "string"
+        },
+        "permalink": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "taxonomy": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "name",
+        "path_prefix"
+      ],
+      "type": "object"
+    },
+    "ComponentKind": {
+      "enum": [
+        "admonition",
+        "tabs",
+        "tab",
+        "card",
+        "cards",
+        "code_group"
+      ],
+      "type": "string"
+    },
+    "Defaults": {
+      "additionalProperties": false,
+      "properties": {
+        "path_prefix": {
+          "type": "string"
+        },
+        "values": {
+          "additionalProperties": true,
+          "type": "object"
+        }
+      },
+      "required": [
+        "path_prefix",
+        "values"
+      ],
+      "type": "object"
+    },
+    "Docfx": {
+      "additionalProperties": false,
+      "properties": {
+        "domains": {
+          "additionalProperties": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "default": {},
+          "type": "object"
+        },
+        "symbols": {
+          "default": [],
+          "description": "Language-independent symbol records; original toolchain metadata needs an importer.",
+          "items": {
+            "$ref": "#/$defs/Symbol"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "Docs": {
+      "additionalProperties": false,
+      "properties": {
+        "content_dir": {
+          "default": "",
+          "type": "string"
+        },
+        "docfx": {
+          "$ref": "#/$defs/Docfx",
+          "default": {
+            "domains": {},
+            "symbols": []
+          }
+        },
+        "docswe": {
+          "$ref": "#/$defs/DocsWe",
+          "default": {
+            "agent_actions": [],
+            "examples": [],
+            "source_roots": [],
+            "toolchains": []
+          }
+        },
+        "exclude": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "mdx": {
+          "$ref": "#/$defs/Mdx",
+          "default": {
+            "components": {}
+          }
+        },
+        "navigation": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Navigation"
+          },
+          "type": "array"
+        },
+        "templates": {
+          "$ref": "#/$defs/Templates",
+          "default": {
+            "collections": [],
+            "defaults": [],
+            "includes_dir": null,
+            "layouts": {},
+            "variables": {}
+          }
+        },
+        "title": {
+          "default": "",
+          "type": "string"
+        },
+        "webdocs": {
+          "$ref": "#/$defs/WebDocs",
+          "default": {
+            "base_path": "/",
+            "default_locale": null,
+            "default_version": null,
+            "locales": [],
+            "versions": []
+          }
+        },
+        "wiki": {
+          "$ref": "#/$defs/Wiki",
+          "default": {
+            "inventories": [],
+            "references": {}
+          }
+        }
+      },
+      "type": "object"
+    },
+    "DocsWe": {
+      "additionalProperties": false,
+      "properties": {
+        "agent_actions": {
+          "default": [],
+          "description": "Declared software-expert/workspace capabilities, not permission to execute tools.",
+          "items": {
+            "$ref": "#/$defs/AgentAction"
+          },
+          "type": "array"
+        },
+        "examples": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Example"
+          },
+          "type": "array"
+        },
+        "source_roots": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "toolchains": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Toolchain"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "Example": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "language": {
+          "$ref": "#/$defs/Language"
+        },
+        "source": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "language",
+        "source"
+      ],
+      "type": "object"
+    },
+    "Language": {
+      "enum": [
+        "fsharp",
+        "csharp",
+        "typescript",
+        "powershell",
+        "rust",
+        "python",
+        "cpp"
+      ],
+      "type": "string"
+    },
+    "Mdx": {
+      "additionalProperties": false,
+      "properties": {
+        "components": {
+          "additionalProperties": {
+            "$ref": "#/$defs/ComponentKind"
+          },
+          "default": {},
+          "description": "Maps component names to native semantic components. No JavaScript is evaluated.",
+          "type": "object"
+        }
+      },
+      "type": "object"
+    },
+    "Navigation": {
+      "additionalProperties": false,
+      "properties": {
+        "children": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Navigation"
+          },
+          "type": "array"
+        },
+        "label": {
+          "default": "",
+          "type": "string"
+        },
+        "page": {
+          "default": null,
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "SourceLocation": {
+      "additionalProperties": false,
+      "properties": {
+        "column": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "line": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "path": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "line",
+        "column"
+      ],
+      "type": "object"
+    },
+    "Symbol": {
+      "additionalProperties": false,
+      "properties": {
+        "domain": {
+          "type": "string"
+        },
+        "language": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Language"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "name": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string"
+        },
+        "signature": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SourceLocation"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "target": {
+          "type": "string"
+        },
+        "uid": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "uid",
+        "name",
+        "domain",
+        "role",
+        "target"
+      ],
+      "type": "object"
+    },
+    "Templates": {
+      "additionalProperties": false,
+      "properties": {
+        "collections": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Collection"
+          },
+          "type": "array"
+        },
+        "defaults": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Defaults"
+          },
+          "type": "array"
+        },
+        "includes_dir": {
+          "default": null,
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "layouts": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {},
+          "description": "Content-relative template files. A layout must contain {{ content }}.",
+          "type": "object"
+        },
+        "variables": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {},
+          "type": "object"
+        }
+      },
+      "type": "object"
+    },
+    "Toolchain": {
+      "additionalProperties": false,
+      "properties": {
+        "language": {
+          "$ref": "#/$defs/Language"
+        },
+        "language_version": {
+          "description": "Requested compiler/language version, independently of its runtime version.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "runtime": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "runtime_version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "language"
+      ],
+      "type": "object"
+    },
+    "Version": {
+      "enum": [
+        "1"
+      ],
+      "type": "string"
+    },
+    "WebDocs": {
+      "additionalProperties": false,
+      "properties": {
+        "base_path": {
+          "default": "/",
+          "type": "string"
+        },
+        "default_locale": {
+          "default": null,
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "default_version": {
+          "default": null,
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "locales": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "versions": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "Wiki": {
+      "additionalProperties": false,
+      "properties": {
+        "inventories": {
+          "default": [],
+          "description": "Version-one inventory contracts to merge; no remote downloads.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "references": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {},
+          "description": "Explicit label/UID to content-relative page or page#anchor mappings.",
+          "type": "object"
+        }
+      },
+      "type": "object"
+    }
+  },
+  "$id": "urn:wingen:schema:wingen_docs:1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "$ref": "#/$defs/Version"
+    },
+    "spec": {
+      "$ref": "#/$defs/Docs"
+    }
+  },
+  "required": [
+    "schema_version",
+    "spec"
+  ],
+  "title": "wingen_docs",
+  "type": "object"
+}

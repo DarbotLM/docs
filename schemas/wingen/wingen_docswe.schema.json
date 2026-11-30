@@ -1,0 +1,135 @@
+{
+  "$defs": {
+    "AgentAction": {
+      "enum": [
+        "inspect",
+        "validate",
+        "build",
+        "index",
+        "propose_edit"
+      ],
+      "type": "string"
+    },
+    "DocsWe": {
+      "additionalProperties": false,
+      "properties": {
+        "agent_actions": {
+          "default": [],
+          "description": "Declared software-expert/workspace capabilities, not permission to execute tools.",
+          "items": {
+            "$ref": "#/$defs/AgentAction"
+          },
+          "type": "array"
+        },
+        "examples": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Example"
+          },
+          "type": "array"
+        },
+        "source_roots": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "toolchains": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Toolchain"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "Example": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "language": {
+          "$ref": "#/$defs/Language"
+        },
+        "source": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "language",
+        "source"
+      ],
+      "type": "object"
+    },
+    "Language": {
+      "enum": [
+        "fsharp",
+        "csharp",
+        "typescript",
+        "powershell",
+        "rust",
+        "python",
+        "cpp"
+      ],
+      "type": "string"
+    },
+    "Toolchain": {
+      "additionalProperties": false,
+      "properties": {
+        "language": {
+          "$ref": "#/$defs/Language"
+        },
+        "language_version": {
+          "description": "Requested compiler/language version, independently of its runtime version.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "runtime": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "runtime_version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "language"
+      ],
+      "type": "object"
+    },
+    "Version": {
+      "enum": [
+        "1"
+      ],
+      "type": "string"
+    }
+  },
+  "$id": "urn:wingen:schema:wingen_docswe:1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "$ref": "#/$defs/Version"
+    },
+    "spec": {
+      "$ref": "#/$defs/DocsWe"
+    }
+  },
+  "required": [
+    "schema_version",
+    "spec"
+  ],
+  "title": "wingen_docswe",
+  "type": "object"
+}

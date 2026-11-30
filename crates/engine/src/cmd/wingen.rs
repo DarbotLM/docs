@@ -5,12 +5,16 @@ use std::path::Path;
 
 pub fn specs() -> Vec<CommandSpec> {
     vec![
+        CommandSpec::new("wingen.schemas", "Publishing Schemas", "File › Export", schemas).params("{} — list versioned publishing contracts").pure(),
+        CommandSpec::new("wingen.schema", "Publishing Schema", "File › Export", schema).params(r#"{"name": string} — return a JSON Schema contract"#).pure(),
+        CommandSpec::new("wingen.validate", "Validate Publishing Contract", "File › Export", validate).params(r#"{"name": string, "path": string} — validate a local contract, not framework compatibility"#).pure().when(native),
+        CommandSpec::new("wingen.query", "Search Documentation Database", "File › Export", query).params(r#"{"path": string, "text": string} — search a local database snapshot; at most 100 results per kind"#).pure().when(native),
         CommandSpec::new("wingen.capabilities", "Publishing Capabilities", "File › Export", capabilities)
             .params("{} — native coverage and original-toolchain requirements for every known renderer").pure(),
         CommandSpec::new("wingen.discover", "Discover Documentation", "File › Export", discover)
             .params(r#"{"root": string} — discover nested documentation configurations without running them"#).pure().when(native),
         CommandSpec::new("wingen.build", "Build Documentation", "File › Export", build)
-            .params(r#"{"root": string, "output": string, "format"?: "wiki"|"site"|"deck"|"docx"|"odt", "options"?: {"docs_root"?: string, "engine"?: string, "title"?: string, "strict"?: bool}} — create new publishing output; partial conversions include diagnostics; strict refuses them"#).pure().when(native),
+            .params(r#"{"root": string, "output": string, "format"?: "wiki"|"site"|"deck"|"docx"|"odt"|"ddb", "options"?: {"docs_root"?: string, "engine"?: string, "title"?: string, "locale"?: string, "version"?: string, "strict"?: bool}} — create new publishing output; partial conversions include diagnostics; strict refuses them"#).pure().when(native),
     ]
 }
 
@@ -30,6 +34,36 @@ impl wingen_docs::Access for Policy {
 
 fn capabilities(_: &mut Session, _: &Value) -> CmdResult {
     Ok(json!({"engine": "wingen_docs", "capabilities": wingen_docs::capabilities()}))
+}
+
+fn schemas(_: &mut Session, _: &Value) -> CmdResult {
+    Ok(json!({"schema_version":"1", "schemas":wingen_docs::contracts::NAMES}))
+}
+fn schema(_: &mut Session, v: &Value) -> CmdResult {
+    wingen_docs::contracts::schema(required(v, "name")?).map_err(CmdError::Failed)
+}
+fn validate(_: &mut Session, v: &Value) -> CmdResult {
+    let value = wingen_docs::contracts::validate_file(required(v, "name")?, Path::new(required(v, "path")?), &Policy).map_err(CmdError::Failed)?;
+    Ok(json!({"status":"valid", "scope":"contract", "document":value}))
+}
+fn query(_: &mut Session, v: &Value) -> CmdResult {
+    let needle = required(v, "text")?.to_lowercase();
+    if needle.len() > 4096 {
+        return Err(CmdError::Params("query exceeds 4096 bytes".into()));
+    }
+    let value = wingen_docs::contracts::validate_file("wingen_ddb", Path::new(required(v, "path")?), &Policy).map_err(CmdError::Failed)?;
+    let db: wingen_docs::contracts::Contract<wingen_docs::contracts::Ddb> =
+        serde_json::from_value(value).map_err(|e| CmdError::Failed(e.to_string()))?;
+    let documents: Vec<_> =
+        db.spec.documents.iter().filter(|d| format!("{} {} {}", d.path, d.title, d.content).to_lowercase().contains(&needle)).collect();
+    let symbols: Vec<_> = db
+        .spec
+        .symbols
+        .iter()
+        .filter(|s| format!("{} {} {}", s.uid, s.name, s.signature.as_deref().unwrap_or("")).to_lowercase().contains(&needle))
+        .collect();
+    Ok(json!({"documents":documents.iter().take(100).collect::<Vec<_>>(),"symbols":symbols.iter().take(100).collect::<Vec<_>>(),
+        "total_documents":documents.len(),"total_symbols":symbols.len(),"truncated":documents.len()>100 || symbols.len()>100}))
 }
 
 fn required<'a>(v: &'a Value, key: &str) -> Result<&'a str, CmdError> {
@@ -106,6 +140,26 @@ mod tests {
         }
         assert!(!base.join("outside.html").exists());
         assert!(!output.join("other.html").exists());
+        std::fs::write(input.join("contract.json"), r#"{"schema_version":"1","spec":{"title":"Confined"}}"#).unwrap();
+        assert!(
+            crate::file_access::confine(roots.as_ref(), || session
+                .run("wingen.validate", &json!({"name":"wingen_docs","path":input.join("contract.json")})))
+            .is_ok()
+        );
+        for command in ["wingen.validate", "wingen.query"] {
+            let (name, content) = if command == "wingen.validate" {
+                ("wingen_docs", r#"{"schema_version":"1","spec":{"title":"Outside"}}"#)
+            } else {
+                ("wingen_ddb", r#"{"schema_version":"1","spec":{}}"#)
+            };
+            std::fs::write(output.join("outside.json"), content).unwrap();
+            assert!(session.run(command, &json!({"name":name,"path":output.join("outside.json"),"text":"handbook"})).is_ok());
+            assert!(
+                crate::file_access::confine(roots.as_ref(), || session
+                    .run(command, &json!({"name":name,"path":output.join("outside.json"),"text":"handbook"})))
+                .is_err()
+            );
+        }
         std::fs::remove_dir_all(base).unwrap();
     }
 }

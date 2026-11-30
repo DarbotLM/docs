@@ -5882,7 +5882,8 @@ fn hostile_junk() -> [serde_json::Value; 10] {
 /// `file.*`, `insert.picture` and `insert.textFromFile`: `hostile_file_params_never_panic` runs
 /// them, held to a folder of its own, and `hostile_params_never_panic` every other command.
 fn reaches_files(id: &str) -> bool {
-    id.starts_with("file.") || matches!(id, "insert.picture" | "insert.textFromFile" | "wingen.discover" | "wingen.build")
+    id.starts_with("file.")
+        || matches!(id, "insert.picture" | "insert.textFromFile" | "wingen.discover" | "wingen.build" | "wingen.validate" | "wingen.query")
 }
 
 #[test]

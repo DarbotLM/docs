@@ -5,10 +5,14 @@
 //! See `docs/wingen.md` for the capability contract and native build limits.
 
 mod catalog;
+pub mod contracts;
 mod discover;
+mod native;
+mod navigation;
 mod office;
 mod project;
 mod render;
+mod syntax;
 
 pub use catalog::{Capability, Engine, capabilities};
 pub use discover::{Discovery, Site, discover};

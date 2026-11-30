@@ -22,6 +22,8 @@ docs-doc.workspace = true
 docs-docx.workspace = true
 docs-formats.workspace = true
 regex.workspace = true
+schemars = "1"
+sha2.workspace = true
 
 [dev-dependencies]
 image.workspace = true

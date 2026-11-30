@@ -3,6 +3,7 @@ use serde::{Deserialize, Serialize};
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum Engine {
+    Wingen,
     Markdown,
     Jekyll,
     Mintlify,
@@ -30,6 +31,7 @@ pub struct Capability {
 pub fn capabilities() -> Vec<Capability> {
     use Engine::*;
     [
+        (Wingen, true, "versioned wingen.json project contracts", "features outside the declared native contract"),
         (
             Markdown,
             true,
@@ -61,7 +63,12 @@ pub fn capabilities() -> Vec<Capability> {
             "Markdown, docs_dir, site_name, YAML navigation and local assets",
             "Python-Markdown extensions, macros, custom themes and plugins",
         ),
-        (Sphinx, true, "Markdown files beside conf.py", "reStructuredText, MyST directives, domains, autodoc, extensions and builders"),
+        (
+            Sphinx,
+            true,
+            "Markdown; partial reStructuredText headings, code, notes, roles and toctrees; selected MyST directives",
+            "full reStructuredText/MyST grammar, objects.inv, autodoc, executable extensions and builders",
+        ),
         (Hexo, true, "Markdown, YAML title/source_dir and front matter", "tag plugins, themes, template engines and generated taxonomy"),
         (Docfx, true, "conceptual Markdown and toc.yml navigation", "managed-reference extraction, xref resolution and templates"),
         (Doxygen, true, "Markdown documentation near Doxyfile", "source extraction, preprocessing, XML generation and graph rendering"),

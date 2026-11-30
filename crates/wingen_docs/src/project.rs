@@ -13,6 +13,8 @@ pub struct BuildOptions {
     pub title: Option<String>,
     /// Refuse publication when any content cannot be represented faithfully.
     pub strict: bool,
+    pub locale: Option<String>,
+    pub version: Option<String>,
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -57,6 +59,11 @@ pub struct Project {
     pub engine: Engine,
     pub pages: Vec<Page>,
     pub navigation: Vec<NavItem>,
+    pub navigation_tree: Vec<crate::contracts::Navigation>,
+    pub symbols: Vec<crate::contracts::Symbol>,
+    pub references: BTreeMap<String, String>,
+    pub locale: Option<String>,
+    pub version: Option<String>,
     pub diagnostics: Vec<Diagnostic>,
     pub configuration: Value,
     #[serde(skip)]
@@ -76,6 +83,11 @@ fn selected(root: &Path, options: &BuildOptions, access: &dyn Access) -> Result<
         return Err("this engine is not a repository Markdown input; inspect wingen.capabilities for supported inputs".into());
     }
     let discovery = crate::discover(root, access)?;
+    if options.engine.is_none_or(|e| e == Engine::Wingen)
+        && let Some(site) = discovery.sites.iter().find(|s| s.engine == Engine::Wingen && s.root.is_empty())
+    {
+        return Ok(site.clone());
+    }
     let candidates: Vec<_> = discovery.sites.iter().filter(|s| options.engine.is_none_or(|e| e == s.engine)).collect();
     let roots: std::collections::BTreeSet<_> = candidates.iter().map(|s| &s.root).collect();
     if roots.len() > 1 {
@@ -120,6 +132,7 @@ fn config(site: &Site, root: &Path, access: &dyn Access, notes: &mut Vec<Diagnos
 fn content_directory(engine: Engine, site: &Path, conf: &Value, access: &dyn Access) -> Result<String> {
     access.read(&site.join("docs"))?;
     Ok(match engine {
+        Engine::Wingen => conf.pointer("/spec/content_dir").and_then(Value::as_str).unwrap_or("").into(),
         Engine::Starlight => "src/content/docs".into(),
         Engine::Mkdocs => conf.get("docs_dir").and_then(Value::as_str).unwrap_or("docs").into(),
         Engine::Hexo => conf.get("source_dir").and_then(Value::as_str).unwrap_or("source").into(),
@@ -158,30 +171,16 @@ fn default_route(path: &str) -> String {
     }
 }
 
-fn navigation(value: &Value, title: Option<&str>, items: &mut Vec<NavItem>) {
-    match value {
-        Value::String(s) if !s.contains("://") => items.push(NavItem { label: title.unwrap_or(s).into(), page: s.clone() }),
-        Value::Array(values) => {
-            for v in values {
-                navigation(v, title, items);
-            }
-        }
-        Value::Object(map) => {
-            if let Some(href) = map.get("href").and_then(Value::as_str) {
-                items.push(NavItem { label: map.get("name").and_then(Value::as_str).unwrap_or(href).into(), page: href.into() });
-            } else if ["pages", "groups", "tabs", "dropdowns", "anchors", "languages", "versions"].iter().any(|k| map.contains_key(*k)) {
-                for key in ["pages", "groups", "tabs", "dropdowns", "anchors", "languages", "versions"] {
-                    if let Some(v) = map.get(key) {
-                        navigation(v, None, items);
-                    }
-                }
-            } else {
-                for (k, v) in map {
-                    navigation(v, Some(k), items);
-                }
-            }
-        }
-        _ => {}
+fn selected_editions(native: Option<&crate::contracts::Docs>, options: &BuildOptions) -> Result<(Option<String>, Option<String>)> {
+    if let Some(conf) = native {
+        Ok((
+            crate::native::selection(&options.locale, &conf.webdocs.default_locale, &conf.webdocs.locales, "locale")?,
+            crate::native::selection(&options.version, &conf.webdocs.default_version, &conf.webdocs.versions, "version")?,
+        ))
+    } else if options.locale.is_some() || options.version.is_some() {
+        Err("locale/version selection requires wingen.json".into())
+    } else {
+        Ok((None, None))
     }
 }
 
@@ -201,6 +200,12 @@ pub fn load(path: &Path, options: &BuildOptions, access: &dyn Access) -> Result<
     let site_root = crate::root(&start.join(&site.root), access)?;
     let mut diagnostics = Vec::new();
     let configuration = config(&site, &start, access, &mut diagnostics)?;
+    let mut native = if site.engine == Engine::Wingen { Some(crate::contracts::docs(&configuration)?) } else { None };
+    if let Some(conf) = &mut native {
+        crate::native::inventories(conf, &site_root, &repository, access)?;
+        crate::native::unsupported(conf, &mut diagnostics);
+    }
+    let (locale, version) = selected_editions(native.as_ref(), options)?;
     let content = content_directory(site.engine, &site_root, &configuration, access)?;
     crate::relative(Path::new(&content))?;
     let content_root = crate::root(&site_root.join(content), access)?;
@@ -210,9 +215,12 @@ pub fn load(path: &Path, options: &BuildOptions, access: &dyn Access) -> Result<
     let title = options
         .title
         .clone()
+        .or_else(|| native.as_ref().map(|c| c.title.clone()))
         .or_else(|| ["site_name", "title", "name"].into_iter().find_map(|k| configuration.get(k)?.as_str().map(String::from)))
         .unwrap_or_else(|| repository.file_name().unwrap_or_default().to_string_lossy().to_string());
     let mut pages = Vec::new();
+    let mut source_navigation = Vec::new();
+    let mut source_references = BTreeMap::new();
     let mut total = 0;
     let mut routes = BTreeMap::new();
     for key in ["plugins", "markdown_extensions", "extensions", "theme", "collections", "defaults", "permalink", "skip_render", "build"] {
@@ -224,7 +232,11 @@ pub fn load(path: &Path, options: &BuildOptions, access: &dyn Access) -> Result<
             ));
         }
     }
-    let exclusions: Vec<_> = configuration.get("exclude").and_then(Value::as_array).into_iter().flatten().filter_map(Value::as_str).collect();
+    let exclusions: Vec<_> = if let Some(conf) = &native {
+        conf.exclude.iter().map(String::as_str).collect()
+    } else {
+        configuration.get("exclude").and_then(Value::as_array).into_iter().flatten().filter_map(Value::as_str).collect()
+    };
     for pattern in &exclusions {
         if pattern.contains(['*', '?', '[']) {
             return Err(format!("unsupported exclusion pattern {pattern:?}; select a documentation root without glob exclusions"));
@@ -235,10 +247,12 @@ pub fn load(path: &Path, options: &BuildOptions, access: &dyn Access) -> Result<
         if exclusions.iter().any(|p| rel == p.trim_matches('/') || rel.starts_with(&format!("{}/", p.trim_matches('/')))) {
             continue;
         }
-        if !is_markdown(&file) {
-            if file.extension().is_some_and(|e| e == "rst") {
-                diagnostics.push(Diagnostic::new("unsupported-rst", &rel, "reStructuredText needs the Sphinx adapter; this page is not rendered."));
-            }
+        if native.as_ref().is_some_and(|c| {
+            c.templates.includes_dir.as_ref().is_some_and(|d| crate::native::under(&rel, d)) || c.templates.layouts.values().any(|p| p == &rel)
+        }) {
+            continue;
+        }
+        if !is_markdown(&file) && !file.extension().is_some_and(|e| e == "rst") {
             continue;
         }
         if site.engine == Engine::Jekyll && rel.split('/').any(|c| matches!(c, "_includes" | "_layouts" | "_sass")) {
@@ -250,10 +264,27 @@ pub fn load(path: &Path, options: &BuildOptions, access: &dyn Access) -> Result<
             return Err("documentation exceeds the native build budget (64 MiB / 2000 pages)".into());
         }
         let (metadata, body) = front_matter(&source).map_err(|e| format!("{rel}: {e}"))?;
+        let metadata = if let Some(conf) = &native { crate::native::metadata(conf, &rel, metadata) } else { metadata };
+        if [(&locale, "locale"), (&version, "version")].iter().any(|(selected, key)| {
+            selected.as_ref().is_some_and(|selected| metadata.get(*key).and_then(Value::as_str).is_some_and(|v| v != selected))
+        }) {
+            continue;
+        }
         if metadata.get("draft").and_then(Value::as_bool) == Some(true) || metadata.get("published").and_then(Value::as_bool) == Some(false) {
             continue;
         }
-        let page_title = metadata
+        let body = if let Some(conf) = &native {
+            let mut expansion = crate::native::Expansion::new(conf, &content_root, &repository, access);
+            let body = expansion.expand(body, &file, &metadata)?;
+            total = total.saturating_add(expansion.bytes);
+            if total > crate::MAX_PROJECT_BYTES {
+                return Err("expanded project exceeds 64 MiB".into());
+            }
+            body
+        } else {
+            body.into()
+        };
+        let mut page_title = metadata
             .get("title")
             .and_then(Value::as_str)
             .map(String::from)
@@ -271,44 +302,69 @@ pub fn load(path: &Path, options: &BuildOptions, access: &dyn Access) -> Result<
         if let Some(other) = routes.insert(route.clone(), rel.clone()) {
             return Err(format!("route collision {route:?}: {other} and {rel}"));
         }
-        if rel.ends_with(".mdx") {
+        if rel.ends_with(".mdx") && native.is_none() {
             diagnostics.push(Diagnostic::new(
                 "mdx-components",
                 &rel,
                 "MDX is interpreted as Markdown; component tags are escaped and expressions are not evaluated.",
             ));
         }
-        if pulldown_cmark::Parser::new(body).any(|event| matches!(event, pulldown_cmark::Event::Html(_) | pulldown_cmark::Event::InlineHtml(_))) {
+        if body.contains("{%") || body.contains("{{") {
+            diagnostics.push(Diagnostic::new("template-tags", &rel, "Template/tag directives are not evaluated by the portable renderer."));
+        }
+        if body.lines().any(|s| ["!!!", "???"].iter().any(|prefix| s.trim_start().starts_with(prefix))) {
+            diagnostics.push(Diagnostic::new("markdown-directives", &rel, "Renderer-specific directives are retained as text."));
+        }
+        let empty = BTreeMap::new();
+        let normalized = crate::syntax::normalize(&body, &rel, native.as_ref().map(|n| &n.mdx.components).unwrap_or(&empty), &mut diagnostics)?;
+        if normalized.raw_html {
             diagnostics.push(Diagnostic::new(
                 "sanitized-html",
                 &rel,
                 "Raw HTML is sanitized; scripts, styles, forms and unsupported markup can be removed.",
             ));
         }
-        if body.contains("{%") || body.contains("{{") {
-            diagnostics.push(Diagnostic::new("template-tags", &rel, "Template/tag directives are not evaluated by the portable renderer."));
+        if rel.ends_with(".rst") {
+            diagnostics.push(Diagnostic::new(
+                "rst-subset",
+                &rel,
+                "Native headings, roles and selected directives are mapped; full reStructuredText grammar is not yet qualified.",
+            ));
+            if metadata.get("title").is_none()
+                && let Some(title) = normalized.markdown.lines().find_map(|l| l.strip_prefix("# "))
+            {
+                page_title = title.into();
+            }
         }
-        if body.lines().any(|s| [":::", "!!!", "???"].iter().any(|prefix| s.trim_start().starts_with(prefix))) {
-            diagnostics.push(Diagnostic::new("markdown-directives", &rel, "Renderer-specific directives are retained as text."));
+        source_navigation.extend(normalized.navigation);
+        for (label, target) in normalized.labels {
+            if source_references.insert(label.clone(), target).is_some() {
+                return Err(format!("duplicate cross-page label: {label}"));
+            }
         }
-        pages.push(Page { path: rel, title: page_title, route, metadata, markdown: body.into(), source: file });
+        pages.push(Page { path: rel, title: page_title, route, metadata, markdown: normalized.markdown, source: file });
     }
     if pages.is_empty() {
-        return Err("no Markdown pages in the selected content directory".into());
+        return Err("no Markdown or reStructuredText pages in the selected content directory".into());
     }
     let mut nav = Vec::new();
+    let mut navigation_tree = native.as_ref().map(|c| c.navigation.clone()).unwrap_or_default();
     if let Some(v) = configuration.get("navigation").or_else(|| configuration.get("nav")) {
-        navigation(v, None, &mut nav);
+        navigation_tree = crate::navigation::read(v, None);
     }
     let toc = site_root.join("toc.yml");
     access.read(&toc)?;
     if site.engine == Engine::Docfx && toc.is_file() {
         let raw = crate::text(&toc, &repository, access)?;
         let toc: Value = serde_yaml_ng::from_str(&raw).map_err(|e| e.to_string())?;
-        navigation(&toc, None, &mut nav);
+        navigation_tree = crate::navigation::read(&toc, None);
     }
+    if navigation_tree.is_empty() {
+        navigation_tree = source_navigation;
+    }
+    crate::navigation::flatten(&navigation_tree, &mut nav);
     for item in &nav {
-        if !item.page.contains("://") && !pages.iter().any(|p| nav_matches(p, item)) {
+        if !pages.iter().any(|p| nav_matches(p, item)) {
             diagnostics.push(Diagnostic::new("navigation-target", &site.config, format!("Navigation target is not a published page: {}", item.page)));
         }
     }
@@ -321,5 +377,29 @@ pub fn load(path: &Path, options: &BuildOptions, access: &dyn Access) -> Result<
         };
         (order(a), &a.path).cmp(&(order(b), &b.path))
     });
-    Ok(Project { title, engine: site.engine, pages, navigation: nav, diagnostics, configuration, repository, content_root, site_root })
+    let symbols = crate::native::symbols_with_page_uids(&pages, native.as_ref().map(|c| c.docfx.symbols.as_slice()).unwrap_or_default())?;
+    let mut reference_conf = native.unwrap_or_default();
+    reference_conf.docfx.symbols = symbols.clone();
+    let mut references = crate::native::references(&reference_conf)?;
+    for (label, target) in source_references {
+        if references.insert(label.clone(), target.clone()).is_some_and(|previous| previous != target) {
+            return Err(format!("conflicting label: {label}"));
+        }
+    }
+    Ok(Project {
+        title,
+        engine: site.engine,
+        pages,
+        navigation: nav,
+        navigation_tree,
+        symbols,
+        references,
+        locale,
+        version,
+        diagnostics,
+        configuration,
+        repository,
+        content_root,
+        site_root,
+    })
 }

@@ -51,11 +51,15 @@ USAGE:
                                               the active one; view.switchWindows lists the open
                                               documents and with {\"id\": N} makes one active
   docs-cli commands [--json]             list every command
-  docs-cli wingen <capabilities|discover|build>
+  docs-cli wingen <capabilities|schemas|schema|validate|query|discover|build>
                     capabilities       publishing coverage and compatibility requirements
+                    schemas             list the eight versioned native contracts
+                    schema <name>       emit a JSON Schema
+                    validate <name> <file> validate a local contract
+                    query <database> <text> search a documentation database snapshot
                     discover <repository> discover nested documentation engines
-                    build <repository> <output> [--docs-root DIR] [--format wiki|site|deck|docx|odt]
-                    [--title TITLE] [--engine ENGINE] [--strict]
+                    build <repository> <output> [--docs-root DIR] [--format wiki|site|deck|docx|odt|ddb]
+                    [--title TITLE] [--engine ENGINE] [--locale LOCALE] [--version VERSION] [--strict]
                                               portable HTML wiki, website, presentation, DOCX or ODT;
                                               creates new output, reports incomplete conversions
   docs-cli parity [--markdown]           feature-catalog parity
