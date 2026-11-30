@@ -75,25 +75,27 @@ pub fn read_xml(bytes: &[u8]) -> Result<docs_doc::Document, DocxError> {
 
 /// Write a document as `.docx`.
 pub fn write(doc: &docs_doc::Document) -> Result<Vec<u8>, DocxError> {
-    let shared = to_shared_model(doc)?;
-    craft_docx::write(&shared)
+    write_as(doc, Flavor::Document)
 }
 
 /// Write a document with a specific package flavor.
 pub fn write_as(doc: &docs_doc::Document, flavor: Flavor) -> Result<Vec<u8>, DocxError> {
     let shared = to_shared_model(doc)?;
+    craft_docx::set_application_name("docs");
     craft_docx::write_as(&shared, flavor)
 }
 
 /// Write a document as a Flat OPC XML file.
 pub fn write_flat(doc: &docs_doc::Document) -> Result<Vec<u8>, DocxError> {
     let shared = to_shared_model(doc)?;
+    craft_docx::set_application_name("docs");
     craft_docx::write_flat(&shared)
 }
 
 /// Write a document as Word 2003 XML.
 pub fn write_wordml2003(doc: &docs_doc::Document) -> Result<Vec<u8>, DocxError> {
     let shared = to_shared_model(doc)?;
+    craft_docx::set_application_name("docs");
     craft_docx::write_wordml2003(&shared)
 }
 
