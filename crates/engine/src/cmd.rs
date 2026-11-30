@@ -52,6 +52,7 @@ pub mod text;
 pub mod tools;
 pub mod user_templates;
 pub mod view;
+pub mod wingen;
 pub mod wordart;
 
 use docs_doc::props::CharProps;
@@ -109,6 +110,7 @@ pub fn registry() -> Registry {
     v.extend(protect::specs());
     v.extend(speech::specs());
     v.extend(controls::specs());
+    v.extend(wingen::specs());
     Registry::new(v)
 }
 

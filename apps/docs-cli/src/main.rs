@@ -3,6 +3,7 @@
 
 mod automation_args;
 mod script;
+mod wingen;
 
 use std::ffi::{OsStr, OsString};
 use std::fmt;
@@ -50,6 +51,13 @@ USAGE:
                                               the active one; view.switchWindows lists the open
                                               documents and with {\"id\": N} makes one active
   docs-cli commands [--json]             list every command
+  docs-cli wingen <capabilities|discover|build>
+                    capabilities       publishing coverage and compatibility requirements
+                    discover <repository> discover nested documentation engines
+                    build <repository> <output> [--docs-root DIR] [--format wiki|site|deck]
+                    [--title TITLE] [--engine ENGINE] [--strict]
+                                              portable HTML wiki, website or presentation;
+                                              creates new output, reports incomplete conversions
   docs-cli parity [--markdown]           feature-catalog parity
   docs-cli validate <file> [--json]      structural integrity check (exit 0 pass, 1 fail, 2 incomplete, 3 usage/IO)
   docs-cli mcp --automation-read-root DIR --automation-write-root DIR [--author NAME]
@@ -82,7 +90,7 @@ same output on every machine.
 ";
 
 /// The subcommands, in `USAGE` order; `--help` or `-h` after any of them prints `USAGE` (#968).
-const SUBCOMMANDS: &[&str] = &["convert", "info", "text", "inspect", "render", "run", "commands", "parity", "validate", "mcp", "zotero"];
+const SUBCOMMANDS: &[&str] = &["convert", "info", "text", "inspect", "render", "run", "commands", "wingen", "parity", "validate", "mcp", "zotero"];
 
 fn wants_help(cmd: &str, rest: &[String]) -> bool {
     SUBCOMMANDS.contains(&cmd) && rest.iter().any(|a| a == "--help" || a == "-h")
@@ -573,6 +581,7 @@ fn run<S: AsRef<OsStr>>(args: &[S]) -> Result<(), Failure> {
         return write_stdout(|o| write!(o, "{USAGE}"));
     }
     match cmd {
+        "wingen" => wingen::run(&rest),
         "convert" => run_convert(&rest, open),
         "info" => {
             validate_options("info", &rest, PASSWORD_OPTIONS)?;

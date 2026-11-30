@@ -9,6 +9,16 @@ docs/brand/LICENSE-brand.txt; the marks are not distributed with this fork.
 
 Third-party material
 
+wingen.docs native publishing uses pulldown-cmark (MIT), serde_yaml_ng (MIT), and
+ammonia (MIT OR Apache-2.0), with their transitive dependencies. Their upstream
+copyright and license notices and exact source-package URLs are retained in
+docs/licenses/wingen.txt. In particular, cssparser 0.38.0 and dtoa-short 0.3.5 are
+unmodified MPL-2.0 dependencies, shipped through ammonia by docs, docs-cli and
+docs-web. Corresponding source is available at:
+https://static.crates.io/crates/cssparser/cssparser-0.38.0.crate
+https://static.crates.io/crates/dtoa-short/dtoa-short-0.3.5.crate
+The Mozilla Public License 2.0 text is included in docs/licenses/wingen.txt.
+
 This product bundles third-party material under its own licenses, listed below. The per-file
 list (author, source, license) is in ATTRIBUTION.md.
 

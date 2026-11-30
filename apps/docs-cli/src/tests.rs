@@ -300,6 +300,7 @@ fn every_agent_entry_point_refuses_to_start_without_both_roots() {
         ("render", NotAgent("renders the file named on its command line, then exits")),
         ("run", NotAgent("runs the commands and script named on its command line, then exits")),
         ("commands", NotAgent("lists the commands; touches no file")),
+        ("wingen", NotAgent("discovers or builds the repository named on its command line, then exits")),
         ("parity", NotAgent("prints the feature catalog; touches no file")),
         ("validate", NotAgent("validates the one file named on its command line, then exits")),
         ("mcp", Agent),

@@ -28,6 +28,7 @@ docs-layout = { path = "crates/layout" }
 docs-docx = { path = "crates/docx" }
 docs-docbin = { path = "crates/docbin" }
 docs-formats = { path = "crates/formats" }
+docs-wingen = { path = "crates/wingen" }
 docs-render = { path = "crates/render" }
 docs-pdf = { path = "crates/pdf" }
 # Proofing is craft-libs' craft-proof (it was crates/proof); its Language data is craft-i18n's
