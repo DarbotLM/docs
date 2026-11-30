@@ -63,6 +63,7 @@
   <a href="#quick-start">Quick start</a> ·
   <a href="#for-agents-cli-and-mcp">For agents</a> ·
   <a href="#architecture">Architecture</a> ·
+  <a href="#dependencies-before-refactoring">Dependency upgrades</a> ·
   <a href="#roadmap">Roadmap</a> ·
   <a href="#downloads">Downloads</a> ·
   <a href="#the-crafting-apps">The Crafting Apps</a> ·
@@ -133,12 +134,26 @@ The honest picture, area by area, is in [ROADMAP.md](ROADMAP.md), the
 
 ## Quick start
 
+This is [`DarbotLM/docs`](https://github.com/DarbotLM/docs), a downstream checkout of
+[WordCraft](https://github.com/storytold/wordcraft), not a documentation-only repository.
+The application and crate names remain `wordcraft`; upstream branding, credits and release
+links below refer to the ArtCraft project, not DarbotLM builds.
+
+Build prerequisites: Rust **1.95 or newer** (edition 2024), Cargo, Git and the native build
+tools for your platform. On Windows, use the MSVC Rust toolchain with Visual Studio Build
+Tools' **Desktop development with C++** workload and a Windows SDK. The browser build also
+needs [Trunk](https://trunkrs.dev/) and the `wasm32-unknown-unknown` Rust target.
+
 ```sh
-git clone https://github.com/storytold/wordcraft
-cd wordcraft
-cargo run --release -p wordcraft -- --sample        # the desktop app with the sample document
-cargo run --release -p wordcraft -- report.docx     # open a document
+git clone https://github.com/DarbotLM/docs.git
+cd docs
+cargo run --locked --release -p wordcraft -- --sample    # desktop app with the sample document
+cargo run --locked --release -p wordcraft -- report.docx # open a document
+cargo build --locked --release -p wordcraft-cli         # CLI in target/release (target\release on Windows)
 ```
+
+The CLI examples below assume `wordcraft-cli` is on `PATH`; otherwise invoke the binary
+from the build output directory.
 
 The interface translations and the spelling and hyphenation data come from
 [craft-i18n](https://github.com/storytold/craft-i18n), an optional build input. To build with them,
@@ -251,8 +266,80 @@ covers every target starting with it (`wordcraft*=debug`). The logger is
 | L6 | `wordcraft-ui-egui` | the word processor front end (swappable) |
 | apps | `wordcraft`, `wordcraft-cli`, `wordcraft-web` | desktop, command line, browser |
 
-`cargo xtask ci` runs formatting, clippy, ~800 tests, the asset-attribution check, the layering
-check and the wasm build. Contributor and agent instructions: [AGENTS.md](AGENTS.md).
+`cargo xtask ci` runs formatting, clippy, workspace tests and doctests, translation and
+language-data checks, the asset-attribution check, the layering check and the wasm build.
+Contributor and agent instructions: [AGENTS.md](AGENTS.md).
+
+## Dependencies before refactoring
+
+Assessment snapshot: **2026-11-30 (UTC)**, against commit `aaaeff2b`. This is an upgrade
+plan, not an applied dependency migration: `Cargo.toml` and `Cargo.lock` are unchanged.
+Versions below compare the committed lockfile with published stable releases on
+[crates.io](https://crates.io/); targets are candidates, not a claim of compatibility or
+a vulnerability assessment. Recheck release notes and minimum Rust versions before landing.
+
+### Upgrade order
+
+| Priority | Dependency family | Current baseline | Candidate and scope |
+|---|---|---|---|
+| 1 | Compatible registry updates | `aes 0.9.3`, `sha2 0.11.1`, `zeroize 1.9.1`, `encoding_rs 0.8.42`, `wuff 0.2.9`, `log 0.4.34`, `regex 1.13.1`, `regex-automata 0.4.18`, `unicode-script 0.5.8` | Candidates: `0.9.4`, `0.11.2`, `1.9.2`, `0.8.44`, `0.2.10`, `0.4.35`, `1.13.2`, `0.4.19`, `0.5.9`, respectively. Update selected packages within existing requirements first; exercise encrypted DOCX, text decoding, fonts and search as applicable. |
+| 1 | TOML build/settings tooling | `toml 1.1.8+spec-1.1.0`, `toml_edit 0.25.15+spec-1.1.0` | Candidates: `1.2.3+spec-1.1.0` and `0.25.21+spec-1.1.0`. Coordinate with Craft settings' types and verify preference round trips and build scripts. |
+| 1 | Browser bindings | `wasm-bindgen 0.2.129`, `wasm-bindgen-futures 0.4.79`, `js-sys` / `web-sys 0.3.106` | Move together to `0.2.130`, `0.4.80` and `0.3.107`. Keep Trunk's wasm-bindgen tooling compatible with the resolved crate; verify browser startup, file access and clipboard after the WASM check. |
+| 2 | Shared Craft framework and patched PDF dependencies | Most `craft-libs` dependencies and its crates.io patches use `7097741460`; `craft-nightly` alone uses `1f6c3a21f8` | Review a single merged, tested `craft-libs` revision and align all direct/build dependencies and patches in a dedicated change. `craft-nightly` is already 384 commits ahead of the common pin; do not simply move it backwards to match. Coordinate vendored Krilla/Hayro with this pin rather than replacing patches with registry releases. |
+| 2 | Fonts and shaping | Direct `skrifa 0.47.0`, `harfrust 0.13.3`, `brotli-decompressor 5.0.3` | Candidates: `skrifa 0.50.0`, `harfrust 0.16.2`, `brotli-decompressor 6.4.1`. Review API and font-type compatibility with Craft/PDF before moving. Check shaping, fallback fonts, WOFF2 input limits, pagination and PDF text output with fixed fonts. |
+| 2 | CPU rasterizer | `vello_cpu 0.2.0` | Candidate: `0.4.0`. Isolate this API migration; compare page images and PDF/PNG output and retain native/WASM parity. |
+| 2 | Document containers and XML | Direct `zip 3.0.0`, `quick-xml 0.41.0`, `cfb 0.15.0` | Candidates: `zip 9.9.0`, `quick-xml 0.42.0`, `cfb 0.16.0`. `zip` and `quick-xml` are used directly by `wordcraft-validate`; most format I/O uses Craft wrappers. Review validation limits, malformed inputs, encrypted DOCX and legacy DOC imports separately from structural refactors. |
+| 3 | Native integration | `rfd 0.17.2`, `getrandom 0.3.4`, Linux-only `zbus =5.19.0` | Candidates: `0.18.0`, `0.4.3`, `6.5.0`. These cross compatibility boundaries. Coordinate dialogs/portal types with Craft and egui's accessibility stack; retain the exact zbus pin until shared consumers can move together. Verify randomness on native and WASM targets. |
+| Hold | UI/windowing family | Forked `egui` / `eframe` / extras / kittest `0.37.0` at `932a73b285`; forked `winit 0.30.13` at `a517b3846e` | Registry stable versions already match. Preserve the forks' patches and upgrade this family with Craft, not independently. Neither fork's default-branch head is a fast-forward of the current pin. |
+
+These are the key upgrade candidates, not an exhaustive transitive audit. The font, rasterizer,
+container/XML and native-integration targets cross Cargo compatibility boundaries; merely
+running `cargo update` will not perform those migrations. Common direct dependencies including
+`serde`, `serde_json`, `chrono`, `image`, `kurbo`, `arboard` and `winsafe` already match published
+stable releases in this snapshot.
+
+### Pin and ownership constraints
+
+- **Framework:** [Cargo.toml](Cargo.toml) owns the shared revisions and crates.io patches;
+  [the UI manifest](crates/ui-egui/Cargo.toml) also pins `craft-fonts-build` in both normal
+  and build dependencies. The reviewed `craft-libs` main head was
+  [`aa7e668ec6`](https://github.com/storytold/craft-libs/commit/aa7e668ec6e2f2b723de34dceeb7d756f5ff9f4b),
+  977 commits ahead of the common pin. That is a migration review boundary, not a
+  recommendation to adopt HEAD without testing.
+- **Duplicate sources:** the lockfile contains multiple versions of `skrifa`, `harfrust`,
+  `zip`, `quick-xml` and `getrandom`, two Craft revisions, and two `winprint.rs` revisions.
+  Inspect reverse dependencies with `cargo tree -d` and `cargo tree -i <name>@<version>`;
+  do not remove a duplicate by forcing incompatible consumers onto one version.
+- **PDF:** [the PDF manifest](crates/pdf/Cargo.toml) uses patched `hayro-syntax 0.7.2`,
+  `hayro-interpret 0.7.0` and `hayro-cmap 0.1.0` as test dependencies. Registry candidates
+  are `0.9.0`, `0.9.0` and `0.1.1`; review them with the Craft PDF patches so test and
+  production rendering remain meaningful comparisons.
+- **Build inputs:** preserve the `craft-i18n.rev` pin and CI's `craft-fonts` revision while
+  establishing a baseline. `CRAFT_I18N_DIR` and `CRAFT_FONTS_DIR` select optional build
+  inputs; proofing checks need the pinned language data. Update data separately from
+  engine/UI refactors so font metrics and language changes do not obscure regressions.
+- **Automation:** [.github/dependabot.yml](.github/dependabot.yml) already groups egui,
+  fonts and Hayro and separates breaking upgrades. Keep workflow/toolchain changes in
+  their own change; CI currently delegates to `craft-common-actions` at `main`.
+
+### Refactor entry gate
+
+Establish a baseline with the pinned language data and record the Rust toolchain and font
+inputs before changing the lockfile. Install the WASM target for the browser checks:
+
+```powershell
+rustup target add wasm32-unknown-unknown
+cargo xtask ci
+```
+
+For each upgrade, run `cargo fmt --all --check`, clippy with `--all-targets -- -D warnings`
+and tests for the affected crates, then `cargo xtask layers` and `cargo xtask wasm`.
+The WASM gate checks libraries/UI; also build the browser app from `apps\wordcraft-web`
+with `trunk build --release` and review it in a visible browser for binding/UI
+changes. Use the existing fixed-font checks in [docs/testing.md](docs/testing.md), document
+round trips and rendering comparisons for text/layout/format upgrades. Finish with
+`cargo xtask ci` before starting structural refactors. No application baseline or upgrade
+compatibility is implied by this documentation-only assessment.
 
 ## Roadmap
 
