@@ -54,9 +54,9 @@ USAGE:
   docs-cli wingen <capabilities|discover|build>
                     capabilities       publishing coverage and compatibility requirements
                     discover <repository> discover nested documentation engines
-                    build <repository> <output> [--docs-root DIR] [--format wiki|site|deck]
+                    build <repository> <output> [--docs-root DIR] [--format wiki|site|deck|docx|odt]
                     [--title TITLE] [--engine ENGINE] [--strict]
-                                              portable HTML wiki, website or presentation;
+                                              portable HTML wiki, website, presentation, DOCX or ODT;
                                               creates new output, reports incomplete conversions
   docs-cli parity [--markdown]           feature-catalog parity
   docs-cli validate <file> [--json]      structural integrity check (exit 0 pass, 1 fail, 2 incomplete, 3 usage/IO)

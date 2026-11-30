@@ -109,9 +109,9 @@ implicitly fetched.
 ## Repository publishing with wingen_docs
 
 The native publishing engine reads existing repository Markdown and assets and produces
-a single-file HTML wiki, static website or scrolling HTML deck. Framework discovery covers
+a single-file HTML wiki, static website, scrolling HTML deck or editable DOCX/ODT document. Framework discovery covers
 Jekyll, Mintlify, Docusaurus, Starlight, MkDocs, Sphinx, Hexo, DocFX and Doxygen; full framework
-compatibility and project-to-Office exports remain in development.
+compatibility and PPTX/ODP project exports remain in development.
 
 ```powershell
 docs-cli wingen discover G:\repository

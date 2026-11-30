@@ -6,6 +6,7 @@
 
 mod catalog;
 mod discover;
+mod office;
 mod project;
 mod render;
 

@@ -10,7 +10,7 @@ pub fn specs() -> Vec<CommandSpec> {
         CommandSpec::new("wingen.discover", "Discover Documentation", "File › Export", discover)
             .params(r#"{"root": string} — discover nested documentation configurations without running them"#).pure().when(native),
         CommandSpec::new("wingen.build", "Build Documentation", "File › Export", build)
-            .params(r#"{"root": string, "output": string, "format"?: "wiki"|"site"|"deck", "options"?: {"docs_root"?: string, "engine"?: string, "title"?: string, "strict"?: bool}} — create new portable HTML output; partial conversions include diagnostics; strict refuses them"#).pure().when(native),
+            .params(r#"{"root": string, "output": string, "format"?: "wiki"|"site"|"deck"|"docx"|"odt", "options"?: {"docs_root"?: string, "engine"?: string, "title"?: string, "strict"?: bool}} — create new publishing output; partial conversions include diagnostics; strict refuses them"#).pure().when(native),
     ]
 }
 
@@ -80,6 +80,23 @@ mod tests {
         assert_eq!(report["status"], "complete");
         assert_eq!(report["files"], json!([output.join("wiki.html")]));
         assert!(output.join("wiki.html").is_file());
+        for format in ["docx", "odt"] {
+            let destination = output.join(format!("handbook.{format}"));
+            let report = crate::file_access::confine(roots.as_ref(), || {
+                session.run("wingen.build", &json!({"root": input, "output": destination, "format": format, "options": {"strict": true}}))
+            })
+            .unwrap();
+            assert_eq!(report["files"], json!([destination]));
+            assert!(destination.is_file());
+            let denied = base.join(format!("outside.{format}"));
+            assert!(
+                crate::file_access::confine(roots.as_ref(), || {
+                    session.run("wingen.build", &json!({"root": input, "output": denied, "format": format}))
+                })
+                .is_err()
+            );
+            assert!(!denied.exists());
+        }
         for params in [
             json!({"root": input, "output": base.join("outside.html")}),
             json!({"root": output, "output": output.join("other.html")}),
