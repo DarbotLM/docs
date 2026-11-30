@@ -1,0 +1,18 @@
+[package]
+name = "docs-wingen"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "wingen.docs repository discovery and portable documentation publishing"
+
+[lints]
+workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+base64.workspace = true
+pulldown-cmark = { version = "0.13.6", default-features = false, features = ["html"] }
+serde_yaml_ng = "0.10.0"
+ammonia = "4.2.5"
+percent-encoding = "2.3"
