@@ -6,6 +6,7 @@
 
 mod catalog;
 mod discover;
+pub mod docswe;
 mod project;
 mod render;
 

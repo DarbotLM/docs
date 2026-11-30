@@ -4,6 +4,19 @@ This is a task-oriented delivery plan, not a claim of completed engine support.
 Ship the current application rename before starting behavioral changes. Preserve local WIP
 and original license/provenance information; commit and push small validated milestones.
 
+## Current delivery focus: docswe workplace
+
+The [docswe workplace runtime](docswe.md) implements the selected first milestone:
+a versioned local knowledge graph, explicit provenance/claim declarations, renderer-backed
+entropy findings, accepted-baseline review signals and proposal-only doc SWE workflows.
+The application is `wingen_docs`; the runtime is `wingen_docswe`, in ac3 dotone.
+
+Next, develop Rust-native compatibility with typed configuration/navigation, versions/locales,
+API symbol ingestion and supported component mappings. Discovery and Markdown conversion
+are not Docusaurus parity. Do not automatically execute Node/Python toolchains, repository
+extensions, models or task proposals. The broader HTML/plugin/adapter work below remains
+planned unless its own acceptance gates have been completed.
+
 ## 1. Freeze document contracts
 
 - [ ] Inventory existing HTML import/export coverage and silent conversion failures.

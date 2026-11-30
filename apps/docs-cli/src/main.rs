@@ -58,6 +58,11 @@ USAGE:
                     [--title TITLE] [--engine ENGINE] [--strict]
                                               portable HTML wiki, website or presentation;
                                               creates new output, reports incomplete conversions
+                    docswe capabilities  ontology and doc SWE workflow coverage
+                    docswe <inspect|plan> <repository> --workspace-id ID --project-id ID
+                    [--baseline SNAPSHOT] [--docs-root DIR] [--engine ENGINE] [--title TITLE]
+                                              local knowledge graph or proposed review tasks;
+                                              no model execution, source edits or publishing
   docs-cli parity [--markdown]           feature-catalog parity
   docs-cli validate <file> [--json]      structural integrity check (exit 0 pass, 1 fail, 2 incomplete, 3 usage/IO)
   docs-cli mcp --automation-read-root DIR --automation-write-root DIR [--author NAME]

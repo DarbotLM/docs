@@ -121,6 +121,23 @@ docs-cli wingen build G:\repository G:\output\wiki.html --docs-root docs --stric
 Output paths must be new. Partial conversions carry diagnostics and exit 2; strict builds
 refuse them before writing. See [wingen.docs usage and coverage](docs/wingen.md).
 
+### docswe workplace and documentation agent
+
+`wingen_docswe` now provides a versioned local knowledge graph for the `wingen_docs`
+application in ac3 dotone: workspace/project identities, documents, sections, declared
+symbols and provenance, artifacts, entropy findings and proposed doc SWE maintenance tasks.
+
+```powershell
+docs-cli wingen docswe inspect G:\repository --workspace-id ac3.dotone --project-id handbook
+docs-cli wingen docswe plan G:\repository --workspace-id ac3.dotone --project-id handbook
+```
+
+The [docswe runtime contract](docs/docswe.md) covers accepted baselines, front matter,
+registered commands/MCP and the repository documentation agent. Inspection/planning are
+read-only and local; a separately authorized model host supplies generative editing.
+Full Docusaurus/MDX, rustdoc, FastAPI, GitBook and other engine parity is **not** claimed.
+`ac3.one/docs` is an intended product location, not a deployment performed by this runtime.
+
 ## Architecture
 
 | Layer | Packages | Responsibility |

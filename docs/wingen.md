@@ -125,6 +125,8 @@ refusal and existing-output preservation. The engine test exercises registered c
 under separate read/write roots. These tests do not certify the original frameworks.
 
 The broader delivery gates are in [the integration roadmap](integration-roadmap.md).
+The [docswe workplace runtime](docswe.md) adds versioned local knowledge and doc SWE
+maintenance workflows without changing the engine compatibility claims above.
 Next: typed adapter configuration and navigation trees; explicit MDX/directive mappings;
 reStructuredText and API cross-references; a document/presentation model mapping using
 shared codecs; representative native-renderer interoperability and visual checks. Each

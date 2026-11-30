@@ -46,3 +46,26 @@ fn partial_exit_is_distinct_from_success_and_strict_writes_nothing() {
     assert!(!build(&root, &complete, true).status.success());
     assert_eq!(std::fs::read(&complete).unwrap(), before);
 }
+
+#[test]
+fn docswe_returns_grounded_graphs_and_plans_without_publishing() {
+    let scratch = Scratch(std::env::temp_dir().join(format!("docs-cli-docswe-{}", std::process::id())));
+    std::fs::create_dir_all(&scratch.0).unwrap();
+    std::fs::write(scratch.0.join("index.md"), "# Handbook\n[Broken](missing.md)\n").unwrap();
+    for mode in ["inspect", "plan"] {
+        let result = Command::new(env!("CARGO_BIN_EXE_docs-cli"))
+            .args(["wingen", "docswe", mode])
+            .arg(&scratch.0)
+            .args(["--workspace-id", "ac3", "--project-id", "docs"])
+            .output()
+            .unwrap();
+        assert!(result.status.success(), "{}", String::from_utf8_lossy(&result.stderr));
+        let report: serde_json::Value = serde_json::from_slice(&result.stdout).unwrap();
+        assert_eq!(report["runtime"], "wingen_docswe");
+        assert!(report["findings"].as_array().unwrap().iter().any(|f| f["code"] == "missing-link"));
+        assert!(!report["tasks"].as_array().unwrap().is_empty());
+    }
+    let invalid = Command::new(env!("CARGO_BIN_EXE_docs-cli")).args(["wingen", "docswe", "inspect"]).arg(&scratch.0).output().unwrap();
+    assert!(!invalid.status.success(), "stable workspace/project IDs must be explicit");
+    assert_eq!(std::fs::read_dir(&scratch.0).unwrap().count(), 1, "inspection/planning never writes");
+}

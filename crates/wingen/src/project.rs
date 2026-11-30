@@ -36,6 +36,8 @@ pub struct Page {
     pub route: String,
     pub metadata: Value,
     pub markdown: String,
+    /// SHA-256 of exactly the source bytes loaded, including front matter.
+    pub revision: String,
     #[serde(skip)]
     pub(crate) source: PathBuf,
 }
@@ -244,7 +246,9 @@ pub fn load(path: &Path, options: &BuildOptions, access: &dyn Access) -> Result<
         if site.engine == Engine::Jekyll && rel.split('/').any(|c| matches!(c, "_includes" | "_layouts" | "_sass")) {
             continue;
         }
-        let source = crate::text(&file, &repository, access)?.replace("\r\n", "\n");
+        let raw = crate::read(&file, &repository, access)?;
+        let revision = crate::docswe::digest(&raw);
+        let source = String::from_utf8(raw).map_err(|_| format!("not UTF-8: {}", file.display()))?.replace("\r\n", "\n");
         total += source.len();
         if total > crate::MAX_PROJECT_BYTES || pages.len() >= 2000 {
             return Err("documentation exceeds the native build budget (64 MiB / 2000 pages)".into());
@@ -291,7 +295,7 @@ pub fn load(path: &Path, options: &BuildOptions, access: &dyn Access) -> Result<
         if body.lines().any(|s| [":::", "!!!", "???"].iter().any(|prefix| s.trim_start().starts_with(prefix))) {
             diagnostics.push(Diagnostic::new("markdown-directives", &rel, "Renderer-specific directives are retained as text."));
         }
-        pages.push(Page { path: rel, title: page_title, route, metadata, markdown: body.into(), source: file });
+        pages.push(Page { path: rel, title: page_title, route, metadata, markdown: body.into(), revision, source: file });
     }
     if pages.is_empty() {
         return Err("no Markdown pages in the selected content directory".into());
