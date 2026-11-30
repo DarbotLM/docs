@@ -115,7 +115,7 @@ pub fn sample_document() -> Document {
         "Visit the project repository",
         CharProps { style: Some("Hyperlink".into()), link: Some("https://github.com/DarbotLM/docs".into()), ..Default::default() },
     );
-    add(&mut h, " for project information.", CharProps::default());
+    add(&mut h, " for information.", CharProps::default());
     b.push(Block::Para(h));
     d.body = b.into_iter().map(std::sync::Arc::new).collect();
     // Footer: centred page number.

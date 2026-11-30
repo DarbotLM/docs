@@ -512,7 +512,7 @@ fn autocorrect_options_change_what_typing_does() {
     run(&mut s, "tools.autocorrect", json!({"delete": "teh"}));
     run(&mut s, "tools.autocorrect", json!({"addException": "approx."}));
     typ(&mut s, "wc ships on monday. teh end is approx. three weeks ");
-    assert_eq!(s.doc.plain_text(StoryRef::Body), "docs ships on Monday. Teh end is approx. three weeks ");
+    assert_eq!(s.doc.plain_text(StoryRef::Body), "Docs ships on Monday. Teh end is approx. three weeks ");
     // AutoFormat options off: straight quotes, no dashes, no list; sentences not capitalised.
     let mut s = self::s();
     run(&mut s, "tools.autocorrect", json!({"smartQuotes": false, "dashes": false, "bullets": false, "capSentences": false, "capDays": false}));
@@ -662,10 +662,10 @@ fn autocorrect_goes_on_after_bold_and_italic_marks() {
     let mut s = s();
     run(&mut s, "tools.autocorrect", json!({"boldItalic": true, "add": {"from": "wc", "to": "docs"}}));
     typ(&mut s, "*teh* end. _wc_.");
-    assert_eq!(s.doc.plain_text(StoryRef::Body), "The end. docs.");
+    assert_eq!(s.doc.plain_text(StoryRef::Body), "The end. Docs.");
     let p = s.doc.para_at(&Pos::body(0, 0)).unwrap();
     let at = |t: &str| p.props_of_char(p.text.find(t).unwrap()).clone();
-    assert_eq!((at("The").bold, at("docs").italic, at(" end").bold), (Some(true), Some(true), None));
+    assert_eq!((at("The").bold, at("Docs").italic, at(" end").bold), (Some(true), Some(true), None));
     // One Undo brings the marks back as typed.
     run(&mut s, "edit.undo", json!({}));
     assert_eq!(s.doc.plain_text(StoryRef::Body), "The end. _wc_.");
@@ -684,9 +684,9 @@ fn autocorrect_goes_on_after_bold_and_italic_marks() {
     let mut s = self::s();
     run(&mut s, "tools.autocorrect", json!({"boldItalic": true, "add": {"from": "wc", "to": "docs"}}));
     typ(&mut s, "*teh*\nok. *wc*\nnext");
-    assert_eq!(s.doc.plain_text(StoryRef::Body), "The\nOk. docs\nnext");
+    assert_eq!(s.doc.plain_text(StoryRef::Body), "The\nOk. Docs\nnext");
     let p = s.doc.para_at(&Pos::body(1, 0)).unwrap();
-    assert_eq!(p.props_of_char(p.text.find("docs").unwrap()).bold, Some(true));
+    assert_eq!(p.props_of_char(p.text.find("Docs").unwrap()).bold, Some(true));
     let mut s = self::s();
     run(&mut s, "tools.autocorrect", json!({"boldItalic": true}));
     typ(&mut s, "*teh*\n");

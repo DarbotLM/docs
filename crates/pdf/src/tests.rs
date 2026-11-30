@@ -3418,8 +3418,8 @@ fn the_author_is_left_out_when_personal_information_is_removed() {
 }
 
 /// A page with text and three pictures that don't draw: garbage, a PNG cut off in its data and a
-/// metafile that is only its header. The export is the same bytes as before strict export
-/// existed (#6005): each is a grey box, and the rest of the page is untouched.
+/// metafile that is only its header. Each is a grey box as before strict export existed
+/// (#6005); the golden includes the fork's renamed creator/producer metadata.
 #[test]
 fn undecodable_pictures_keep_their_grey_box_bytes() {
     let mut whole = png();
@@ -3449,9 +3449,9 @@ fn undecodable_pictures_keep_their_grey_box_bytes() {
     assert_eq!(a, export(&d, &opts).unwrap(), "the export must be deterministic for the golden hash to mean anything");
     let text = String::from_utf8_lossy(&a);
     assert!(text.contains("0.8157 0.8157 0.8157") || text.contains(".81"), "the grey box is drawn: {}", text.len());
-    // FNV-1a of the file, recorded from the export before the shared decode check existed.
+    // FNV-1a of the file with docs creator/producer metadata.
     let h = a.iter().fold(0xcbf29ce484222325u64, |h, b| (h ^ u64::from(*b)).wrapping_mul(0x100000001b3));
-    assert_eq!(h, 0x1edbbffab353d744, "{h:#x}");
+    assert_eq!(h, 0x2389c9b03e13805d, "{h:#x}");
 }
 
 /// A page with a chart label and an equation, exported without compression. Chart and equation

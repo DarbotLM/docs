@@ -66,6 +66,10 @@ cargo run --locked --release -p docs -- --sample
 
 Use this example only with an existing, intended data checkout. Pin the same language and
 font inputs when comparing layout or proofing behavior across refactors.
+Full workspace validation requires the pinned language checkout for multilingual
+hyphenation/proofing cases; the English-only development fallback is not equivalent.
+UI glyph and multilingual menu checks also require `CRAFT_FONTS_DIR`. See
+[validation inputs](docs/testing.md#full-workspace-validation) for the recorded checkouts.
 
 ### Browser build
 

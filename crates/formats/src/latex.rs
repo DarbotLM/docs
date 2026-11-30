@@ -20,7 +20,16 @@ pub fn parse(text: &str) -> craft_flow::Flow {
 
 pub fn export(doc: &Document) -> String {
     match docs_docx::to_shared_model(doc) {
-        Ok(shared) => craft_latex::export(&shared),
+        Ok(shared) => {
+            let tex = craft_latex::export(&shared);
+            // Only replace the codec's generated banner, never document content.
+            match tex.split_once('\n') {
+                Some((banner, body)) if banner.starts_with("% Written by ") => {
+                    format!("% Written by docs (https://github.com/DarbotLM/docs).\n{body}")
+                }
+                _ => tex,
+            }
+        }
         Err(_) => String::new(),
     }
 }
