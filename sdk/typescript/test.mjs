@@ -1,0 +1,32 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { Client, WingenError } from './dist/index.js';
+
+test('native contracts, argument transport, database and partial failure semantics', async () => {
+  const executable = process.env.WINGEN_DOCS_CLI;
+  const root = process.env.WINGEN_DOCS_FIXTURE;
+  assert.ok(executable && root, 'Run sdk/tests/run.ps1 with a built docs-cli');
+  const client = new Client(executable);
+  assert.equal((await client.schemas()).data.schemas.length, 8);
+  assert.equal((await client.validate('wingen_docs', join(root, 'input', 'wingen.json'))).data.status, 'valid');
+  await assert.rejects(client.validate('wingen_docs', join(root, 'invalid.json')), WingenError);
+  const output = join(root, 'typescript.html');
+  const title = 'Unicode café & literal $(no-shell)';
+  const result = await client.build(join(root, 'input'), output, { strict: true, title });
+  assert.equal(result.partial, false);
+  assert.ok(existsSync(output));
+  await assert.rejects(client.build(join(root, 'input'), output), WingenError);
+  const database = join(root, 'typescript.ddb.json');
+  await client.build(join(root, 'input'), database, { format: 'ddb', strict: true });
+  assert.ok((await client.query(database, 'needle')).data.total_documents > 0);
+  const partial = await client.build(join(root, 'partial'), join(root, 'typescript-partial.html'));
+  assert.equal(partial.exitCode, 2);
+  assert.equal(partial.partial, true);
+  const refused = join(root, 'typescript-refused.html');
+  await assert.rejects(client.build(join(root, 'partial'), refused, { strict: true }), WingenError);
+  assert.equal(existsSync(refused), false);
+  const abort = new AbortController(); abort.abort();
+  await assert.rejects(client.schemas(abort.signal));
+});

@@ -4,6 +4,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use wingen_docs::{Access, BuildOptions, Engine, LocalAccess, Output, build, discover, load, write};
 
 static NEXT: AtomicU64 = AtomicU64::new(0);
+mod native;
 mod office;
 struct Repo(PathBuf);
 impl Repo {

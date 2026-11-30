@@ -17,6 +17,7 @@ pub enum Output {
     Deck,
     Docx,
     Odt,
+    Ddb,
 }
 
 impl Output {
@@ -122,6 +123,7 @@ fn markdown(page: &Page) -> String {
 fn sanitizer() -> ammonia::Builder<'static> {
     let mut builder = ammonia::Builder::default();
     builder
+        .add_url_schemes(["xref"])
         .add_generic_attributes(["id", "class"])
         .add_tags(["input", "details", "summary"])
         .add_tag_attributes("input", ["type", "checked", "disabled"])
@@ -198,6 +200,7 @@ struct Context<'a> {
     diagnostics: Vec<Diagnostic>,
     assets: BTreeMap<PathBuf, String>,
     asset_bytes: usize,
+    edges: Vec<crate::contracts::Edge>,
 }
 
 impl Context<'_> {
@@ -206,6 +209,17 @@ impl Context<'_> {
     }
 
     fn resolve(&mut self, page: &Page, attribute: &str, url: &str) -> Option<String> {
+        if let Some(uid) = url.strip_prefix("xref:") {
+            if attribute != "href" {
+                return None;
+            }
+            let uid = percent_encoding::percent_decode_str(uid).decode_utf8().ok()?;
+            if let Some(target) = self.project.references.get(uid.as_ref()) {
+                return self.resolve(page, "href", &format!("/{target}"));
+            }
+            self.diagnostic("missing-reference", page, format!("Unresolved reference: {uid}"));
+            return None;
+        }
         let lower = url.trim().to_ascii_lowercase();
         if lower.starts_with("http://") || lower.starts_with("https://") || lower.starts_with("//") {
             if attribute == "href" {
@@ -250,6 +264,7 @@ impl Context<'_> {
             };
             let target = lookup.as_ref().and_then(|key| self.aliases.get(key.trim_end_matches('/'))).copied();
             if let Some(i) = target {
+                self.edges.push(crate::contracts::Edge { from: page.path.clone(), to: self.project.pages[i].path.clone(), relation: "link".into() });
                 if let Some(f) = &fragment
                     && !f.is_empty()
                     && !self.refs[i].ids.contains(f)
@@ -369,7 +384,37 @@ main{max-width:76rem;margin-left:19rem;padding:3rem 5vw}article{margin-bottom:5r
 
 fn shell(project: &Project, content: &str, output: Output, diagnostics: &[Diagnostic]) -> String {
     let mut nav = String::new();
+    let mut shown = BTreeSet::new();
+    fn nodes(project: &Project, items: &[crate::contracts::Navigation], output: Output, shown: &mut BTreeSet<String>) -> String {
+        let mut html = String::new();
+        for item in items {
+            let children = nodes(project, &item.children, output, shown);
+            let page = item.page.as_ref().and_then(|target| {
+                project
+                    .pages
+                    .iter()
+                    .find(|p| crate::project::nav_matches(p, &crate::project::NavItem { label: item.label.clone(), page: target.clone() }))
+            });
+            let label = if let Some(page) = page {
+                shown.insert(page.path.clone());
+                format!("<a href=\"{}\">{}</a>", escape(&page_href(page, None, output)), escape(&item.label))
+            } else {
+                escape(&item.label)
+            };
+            html.push_str(&format!(
+                "<li>{label}{}{}{}</li>",
+                if children.is_empty() { "" } else { "<ul>" },
+                children,
+                if children.is_empty() { "" } else { "</ul>" }
+            ));
+        }
+        html
+    }
+    nav.push_str(&nodes(project, &project.navigation_tree, output, &mut shown));
     for page in &project.pages {
+        if shown.contains(&page.path) {
+            continue;
+        }
         let label = project
             .navigation
             .iter()
@@ -388,7 +433,8 @@ fn shell(project: &Project, content: &str, output: Output, diagnostics: &[Diagno
         )
     };
     format!(
-        r##"<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>{}</title><style>{STYLE}</style></head><body class="{}"><a class="skip" href="#main">Skip to content</a><nav aria-label="Documentation"><h1>{}</h1><p class="hint">Portable documentation · wingen_docs<br>Use your browser's Find to search.</p><ul>{nav}</ul></nav><main id="main">{notices}{content}</main></body></html>"##,
+        r##"<!doctype html><html lang="{}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>{}</title><style>{STYLE}</style></head><body class="{}"><a class="skip" href="#main">Skip to content</a><nav aria-label="Documentation"><h1>{}</h1><p class="hint">Portable documentation · wingen_docs<br>Use your browser's Find to search.</p><ul>{nav}</ul></nav><main id="main">{notices}{content}</main></body></html>"##,
+        escape(project.locale.as_deref().unwrap_or("en")),
         escape(&project.title),
         if output == Output::Deck { "deck" } else { "wiki" },
         escape(&project.title)
@@ -410,6 +456,7 @@ pub fn build(project: &Project, output: Output, strict: bool, access: &dyn Acces
         diagnostics: project.diagnostics.clone(),
         assets: BTreeMap::new(),
         asset_bytes: 0,
+        edges: vec![],
     };
     let mut articles = Vec::new();
     let mut output_bytes = 0usize;
@@ -453,6 +500,66 @@ pub fn build(project: &Project, output: Output, strict: bool, access: &dyn Acces
     if let Some(document) = document {
         let (name, bytes) = crate::office::encode(&document, output)?;
         add(name.into(), bytes)?;
+    } else if output == Output::Ddb {
+        use sha2::Digest;
+        let documents = project
+            .pages
+            .iter()
+            .map(|page| {
+                let mut taxonomy = BTreeMap::new();
+                let mut keys = vec!["tags", "categories", "collection"];
+                if project.engine == crate::Engine::Wingen {
+                    for collection in
+                        project.configuration.pointer("/spec/templates/collections").and_then(serde_json::Value::as_array).into_iter().flatten()
+                    {
+                        if collection
+                            .get("path_prefix")
+                            .and_then(serde_json::Value::as_str)
+                            .is_some_and(|prefix| crate::native::under(&page.path, prefix))
+                        {
+                            keys.extend(
+                                collection
+                                    .get("taxonomy")
+                                    .and_then(serde_json::Value::as_array)
+                                    .into_iter()
+                                    .flatten()
+                                    .filter_map(serde_json::Value::as_str),
+                            );
+                        }
+                    }
+                }
+                for key in keys {
+                    if let Some(value) = page.metadata.get(key) {
+                        let terms = if let Some(s) = value.as_str() {
+                            vec![s.to_owned()]
+                        } else {
+                            value.as_array().into_iter().flatten().filter_map(|v| v.as_str().map(String::from)).collect()
+                        };
+                        taxonomy.insert(key.into(), terms);
+                    }
+                }
+                crate::contracts::DocumentRecord {
+                    id: page.path.clone(),
+                    path: page.path.clone(),
+                    title: page.title.clone(),
+                    route: page.route.clone(),
+                    locale: project.locale.clone(),
+                    version: project.version.clone(),
+                    content_hash: sha2::Sha256::digest(page.markdown.as_bytes()).iter().map(|b| format!("{b:02x}")).collect(),
+                    content: page.markdown.clone(),
+                    taxonomy,
+                }
+            })
+            .collect();
+        let data = crate::contracts::Contract {
+            schema_version: crate::contracts::Version::V1,
+            spec: crate::contracts::Ddb { documents, symbols: project.symbols.clone(), edges: context.edges },
+        };
+        let bytes = serde_json::to_vec_pretty(&data).map_err(|e| e.to_string())?;
+        if bytes.len() as u64 > crate::MAX_FILE_BYTES {
+            return Err("database snapshot exceeds the 8 MiB contract read limit; select a narrower project".into());
+        }
+        add("index.ddb.json".into(), bytes)?;
     } else if output == Output::Site {
         for (page, article) in project.pages.iter().zip(&articles) {
             add(format!("{}.html", page_id(&page.path)), shell(project, article, output, &context.diagnostics).into_bytes())?;

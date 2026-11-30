@@ -1,0 +1,52 @@
+{
+  "$defs": {
+    "ComponentKind": {
+      "enum": [
+        "admonition",
+        "tabs",
+        "tab",
+        "card",
+        "cards",
+        "code_group"
+      ],
+      "type": "string"
+    },
+    "Mdx": {
+      "additionalProperties": false,
+      "properties": {
+        "components": {
+          "additionalProperties": {
+            "$ref": "#/$defs/ComponentKind"
+          },
+          "default": {},
+          "description": "Maps component names to native semantic components. No JavaScript is evaluated.",
+          "type": "object"
+        }
+      },
+      "type": "object"
+    },
+    "Version": {
+      "enum": [
+        "1"
+      ],
+      "type": "string"
+    }
+  },
+  "$id": "urn:wingen:schema:wingen_mdx:1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "$ref": "#/$defs/Version"
+    },
+    "spec": {
+      "$ref": "#/$defs/Mdx"
+    }
+  },
+  "required": [
+    "schema_version",
+    "spec"
+  ],
+  "title": "wingen_mdx",
+  "type": "object"
+}

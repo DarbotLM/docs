@@ -141,10 +141,11 @@ refusal and existing-output preservation. The engine test exercises registered c
 under separate read/write roots. These tests do not certify the original frameworks.
 
 The broader delivery gates are in [the integration roadmap](integration-roadmap.md).
-Next: typed adapter configuration and navigation trees; explicit MDX/directive mappings;
-reStructuredText and API cross-references; a document/presentation model mapping using
-shared codecs; representative native-renderer interoperability and visual checks. Each
-capability must be marked partial until its own acceptance cases pass.
+The [native contracts milestone](wingen-contracts.md) adds typed configuration,
+nested navigation, explicit MDX/directive subsets, local symbol references, DDB snapshots
+and executable TypeScript/.NET/F#/PowerShell clients. Full framework grammars,
+source extraction, editor/agent behavior, PPTX/ODP, and external-renderer qualification
+remain open. Each capability stays partial until its own acceptance cases pass.
 
 Configuration references used for compatibility interpretation:
 [Jekyll](https://jekyllrb.com/docs/configuration/),

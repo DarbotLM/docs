@@ -1,0 +1,49 @@
+{
+  "$defs": {
+    "Version": {
+      "enum": [
+        "1"
+      ],
+      "type": "string"
+    },
+    "Wiki": {
+      "additionalProperties": false,
+      "properties": {
+        "inventories": {
+          "default": [],
+          "description": "Version-one inventory contracts to merge; no remote downloads.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "references": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {},
+          "description": "Explicit label/UID to content-relative page or page#anchor mappings.",
+          "type": "object"
+        }
+      },
+      "type": "object"
+    }
+  },
+  "$id": "urn:wingen:schema:wingen_wiki:1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "$ref": "#/$defs/Version"
+    },
+    "spec": {
+      "$ref": "#/$defs/Wiki"
+    }
+  },
+  "required": [
+    "schema_version",
+    "spec"
+  ],
+  "title": "wingen_wiki",
+  "type": "object"
+}

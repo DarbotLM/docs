@@ -19,6 +19,9 @@ https://static.crates.io/crates/cssparser/cssparser-0.38.0.crate
 https://static.crates.io/crates/dtoa-short/dtoa-short-0.3.5.crate
 The Mozilla Public License 2.0 text is included in docs/licenses/wingen.txt.
 
+The schema generator and language SDK dependencies have additional notices in
+docs/licenses/wingen-schemas.txt (MIT and Apache-2.0).
+
 This product bundles third-party material under its own licenses, listed below. The per-file
 list (author, source, license) is in ATTRIBUTION.md.
 
